@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { OA_FORMATS, type OaSection } from "@/lib/tests/service";
 import { OaRunner } from "./runner";
 
-export const metadata = { title: "OA simulation · Senior" };
+export const metadata = { title: "OA simulation · Maayu" };
 
 export default function OaPage({ params }: { params: Promise<{ id: string }> }) {
   return (

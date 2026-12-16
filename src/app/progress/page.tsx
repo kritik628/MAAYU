@@ -9,7 +9,7 @@ import { RATING_TARGET } from "@/lib/readiness";
 import { ActivityCalendar, RatingLine, WeeklyBars } from "./charts";
 import { AskSenior, WeeklyButton } from "./ui";
 
-export const metadata = { title: "Progress · Senior" };
+export const metadata = { title: "Progress · Maayu" };
 
 export default function ProgressPage() {
   return (
@@ -74,8 +74,8 @@ async function Content() {
         />
       </section>
 
-      {/* Senior's take */}
-      <Card title="Senior's take">
+      {/* Maayu's take */}
+      <Card title="Maayu's take">
         {take ? (
           <div className="space-y-3 text-sm">
             <div className="flex flex-wrap items-baseline gap-2">
@@ -127,7 +127,7 @@ async function Content() {
             </div>
           </div>
         ) : (
-          <p className="text-sm text-muted">No weekly review yet. Every Sunday: re-plan the roadmap from your real pace, then Senior reviews the week.</p>
+          <p className="text-sm text-muted">No weekly review yet. Every Sunday: re-plan the roadmap from your real pace, then Maayu reviews the week.</p>
         )}
         {weeklyRow?.refId !== thisWeek || !weekly ? (
           <div className="mt-3">

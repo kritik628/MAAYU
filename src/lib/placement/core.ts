@@ -44,7 +44,7 @@ export function dayBeforeChecklist(input: {
   const add = (key: string, text: string, href?: string) => items.push({ key, text, href });
 
   add("time", "Confirm the date, time, platform and link in the mail / placement-cell group. Note the reporting time.");
-  if (!input.researched) add("research", `Research ${input.company}'s recent ${input.event === "OA" ? "OA" : "interview"} pattern (one click with Senior).`, `/placement/${input.companyId}`);
+  if (!input.researched) add("research", `Research ${input.company}'s recent ${input.event === "OA" ? "OA" : "interview"} pattern (one click with Maayu).`, `/placement/${input.companyId}`);
   else add("pattern", `Re-read ${input.company}'s process notes and past questions.`, `/placement/${input.companyId}`);
 
   if (input.event === "OA") {

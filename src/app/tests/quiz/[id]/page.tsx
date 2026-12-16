@@ -7,7 +7,7 @@ import { QUIZ_SUBJECTS } from "@/lib/tests/cs";
 import { aiEnabled } from "@/lib/ai/senior";
 import { QuizRunner, type QItem } from "./runner";
 
-export const metadata = { title: "Quiz · Senior" };
+export const metadata = { title: "Quiz · Maayu" };
 
 export default function QuizPage({ params }: { params: Promise<{ id: string }> }) {
   return (

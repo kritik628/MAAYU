@@ -1,5 +1,5 @@
 /**
- * Senior, the chat mentor. Multi-turn, Hinglish, with live web search and citations.
+ * Maayu, the chat mentor. Multi-turn, Hinglish, with live web search and citations.
  *
  * Claude: streamed, web_search server tool, history replayed exactly as returned (Claude Opus 5.5
  * keeps its thinking only if the conversation is append-only), automatic prompt caching.
@@ -9,7 +9,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import type { BetaContentBlock, BetaMessageParam } from "@anthropic-ai/sdk/resources/beta/messages/messages";
 import { AiUnavailableError, aiProvider, AI_OFF_HINT, CLAUDE_MODEL, claudeClient, geminiClient, geminiErrorMessage, geminiModel, hasGemini } from "./senior";
 
-export const MENTOR_SYSTEM = `You are "Senior": an honest senior who cracked SDE placements at a top product company (Amazon-level), now mentoring one junior, an Indian B.Tech student at DTU, through campus placements. This is an ongoing chat.
+export const MENTOR_SYSTEM = `You are "Maayu": an honest senior who cracked SDE placements at a top product company (Amazon-level), now mentoring one junior, an Indian B.Tech student at DTU, through campus placements. This is an ongoing chat.
 
 How you talk:
 - Reply in natural Hinglish (Hindi-English mix, Latin script), like a senior talking to a junior. Technical terms stay in English. If the junior writes in pure English, still lean Hinglish but keep it readable.
@@ -120,7 +120,7 @@ async function claudeTurn(opts: ChatOpts, history: StoredTurn[], userContent: st
     const part = textAndCitations(msg.content);
     text += part.text;
     citations.push(...part.citations);
-    if (msg.stop_reason === "refusal") throw new Error("Senior declined to answer this one.");
+    if (msg.stop_reason === "refusal") throw new Error("Maayu declined to answer this one.");
     if (msg.stop_reason !== "pause_turn") break; // a long search turn pauses; send it back to continue
   }
   return { text, apiJson: JSON.stringify(added), provider: "claude", model, citations: dedupe(citations) };
@@ -128,7 +128,7 @@ async function claudeTurn(opts: ChatOpts, history: StoredTurn[], userContent: st
 
 // ───────── Gemini ─────────
 
-function geminiInput(history: StoredTurn[], userContent: string, speakers = { user: "Junior", assistant: "Senior" }): string {
+function geminiInput(history: StoredTurn[], userContent: string, speakers = { user: "Junior", assistant: "Maayu" }): string {
   const prior = history.slice(-24).map((t) => `${t.role === "USER" ? speakers.user : speakers.assistant}: ${t.role === "USER" ? (t.apiJson ?? t.text) : t.text}`);
   return (prior.length ? `Earlier in this chat:\n${prior.join("\n\n")}\n\n---\n\n` : "") + userContent;
 }
@@ -189,8 +189,8 @@ export async function chatTurn(opts: ChatOpts, history: StoredTurn[], userConten
   }
 }
 
-/** One mentor turn (Senior, with web search). */
+/** One mentor turn (Maayu, with web search). */
 export async function mentorTurn(history: StoredTurn[], userContent: string, onEvent: (e: MentorEvent) => void): Promise<MentorResult> {
-  if (!aiProvider()) throw new AiUnavailableError(`Senior is offline. ${AI_OFF_HINT}.`);
+  if (!aiProvider()) throw new AiUnavailableError(`Maayu is offline. ${AI_OFF_HINT}.`);
   return chatTurn({ system: MENTOR_SYSTEM, webSearch: true }, history, userContent, onEvent);
 }

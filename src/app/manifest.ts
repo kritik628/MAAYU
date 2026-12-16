@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Senior: placement prep",
-    short_name: "Senior",
+    name: "Maayu: placement prep",
+    short_name: "Maayu",
     description: "Personal placement-prep mentor",
     start_url: "/",
     display: "standalone",

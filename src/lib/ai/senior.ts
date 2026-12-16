@@ -1,6 +1,6 @@
 /**
  * The one module that talks to an AI model. Everything AI in the app goes through here:
- * contest reviews, "Senior's take", the daily plan note, and later the mentor, quizzes and mocks.
+ * contest reviews, "Maayu's take", the daily plan note, and later the mentor, quizzes and mocks.
  *
  * Two providers, same prompts and schemas:
  *   - Claude (ANTHROPIC_API_KEY): model claude-opus-5-5
@@ -63,7 +63,7 @@ export function geminiClient(): GoogleGenAI {
   return gemini;
 }
 
-const SENIOR_SYSTEM = `You are "Senior": an honest senior who cracked SDE placements at a top product company, now mentoring one junior (an Indian B.Tech student) through campus placement prep.
+const SENIOR_SYSTEM = `You are "Maayu": an honest senior who cracked SDE placements at a top product company, now mentoring one junior (an Indian B.Tech student) through campus placement prep.
 
 Voice:
 - Reply in natural Hinglish (Hindi-English mix in Latin script), the way a senior talks to a junior. Technical terms stay in English.
@@ -222,7 +222,7 @@ export function reviewContest(analysis: unknown, profile: unknown) {
   );
 }
 
-// ───────────── Dashboard: Senior's take ─────────────
+// ───────────── Dashboard: Maayu's take ─────────────
 
 export const ProgressTake = z.object({
   verdict: z.string().describe("2-3 sentence honest overall verdict, Hinglish"),

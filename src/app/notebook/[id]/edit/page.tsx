@@ -6,7 +6,7 @@ import { allTopics, parseTags } from "@/lib/notebook/queries";
 import { fileUrl } from "@/lib/storage";
 import { NoteEditor } from "../../editor";
 
-export const metadata = { title: "Edit note · Senior" };
+export const metadata = { title: "Edit note · Maayu" };
 
 export default function EditNotePage({ params }: { params: Promise<{ id: string }> }) {
   return (

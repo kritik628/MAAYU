@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { db } from "@/lib/db";
 import { ResourceList, type ResourceView } from "./ResourceList";
 
-export const metadata = { title: "Resources · Senior" };
+export const metadata = { title: "Resources · Maayu" };
 
 export default function ResourcesPage() {
   return (

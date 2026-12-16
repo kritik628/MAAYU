@@ -3,7 +3,7 @@ import { getRevisionState } from "@/lib/revision/queries";
 import { daysUntil } from "@/lib/time";
 import { RevisionSession, StepTestButton } from "./ui";
 
-export const metadata = { title: "Revise · Senior" };
+export const metadata = { title: "Revise · Maayu" };
 
 export default function RevisePage({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
   return (

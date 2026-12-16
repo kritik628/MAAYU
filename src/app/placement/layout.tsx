@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { SubNav } from "./ui";
 
-export const metadata = { title: "Placement · Senior" };
+export const metadata = { title: "Placement · Maayu" };
 
 export default function PlacementLayout({ children }: { children: React.ReactNode }) {
   return (

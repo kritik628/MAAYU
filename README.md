@@ -1,4 +1,4 @@
-# Senior: placement-prep mentor
+# Maayu: placement-prep mentor
 
 A personal app that plans each day, tracks DSA on Striver's A2Z sheet, runs revision,
 tests and mock interviews, and acts like an honest senior who has seen placements.
@@ -6,7 +6,7 @@ Built for one person (single user, no sign-up).
 
 **What's in it:** Today (check-in → time-boxed plan), focus mode, DSA sheet, revision sprints,
 tests and OA simulations, mock interviews, notebook, contests, progress and readiness, roadmap,
-placement tracker, BarberBook (resume project), resources, and Senior (the AI mentor chat).
+placement tracker, BarberBook (resume project), resources, and Maayu (the AI mentor chat).
 
 ## Run it on your laptop
 
@@ -37,6 +37,12 @@ Soft warm dark by default, a light **paper** theme (☀ / ☾ in the top bar, re
 one muted sage accent, serif headings, comfortable line length. Ticking an item gives a small check animation;
 there are no points, badges or confetti. Animations are switched off if your system asks for reduced motion.
 
+## Posters and the Quiet room
+
+* **Quote posters:** Today opens with today's poster (a new one at midnight IST), focus-mode breaks show a calm one, and every other page ends with one quiet line. ↻ shows another, ♡ saves it on this device. Real quotes are only used where the attribution is solid; the rest are Maayu's own lines.
+* **Poster wall** (`/wall`): every poster, filterable by Keep going / Slow down / Craft / Saved.
+* **Quiet room** (`/calm`, "Quiet" in the menu): an evening scene with drifting light (rain falls when the rain sound is on), a breathing guide (calm 4·6, box 4·4·4·4, 4·7·8), ambient sound, slowly changing calm posters, and **Let it go**: write what's weighing on you and watch it dissolve. It's never saved.
+
 ## Focus mode
 
 Every open item on Today has **focus**. It opens just that task, full screen:
@@ -49,7 +55,7 @@ Every open item on Today has **focus**. It opens just that task, full screen:
 
 ## Deploy (Railway, for access from anywhere)
 
-Senior keeps everything in SQLite and stores notebook pictures on disk, so it needs a server with a
+Maayu keeps everything in SQLite and stores notebook pictures on disk, so it needs a server with a
 persistent disk. That's why it deploys to **Railway with a volume**, not Vercel: Vercel's filesystem
 is wiped on every deploy and request, so the database and pictures would vanish. (Moving to Vercel would mean
 switching Prisma to Postgres and adding a cloud driver in `src/lib/storage`. The code is set up for both,
@@ -121,11 +127,11 @@ Codeforces needs your handle (Profile page or `CODEFORCES_HANDLE`). Without it y
 
 **Contests.** Register buttons link to the official registration page (no auto-registration; that would need your login cookies). Reminders: **Add all to calendar** gives an `.ics` feed with alarms 24 h and 1 h before each contest. That fires on your phone even when the app is closed. Browser notifications also fire while the app is open in a tab.
 
-**Post-contest analysis** is deterministic: time to each AC, wrong attempts and verdicts, topics of unsolved problems, comparison with earlier contests. Unsolved problems go to the upsolve queue for the next day, with editorial links. If `ANTHROPIC_API_KEY` is set, Senior writes an honest Hinglish review on top.
+**Post-contest analysis** is deterministic: time to each AC, wrong attempts and verdicts, topics of unsolved problems, comparison with earlier contests. Unsolved problems go to the upsolve queue for the next day, with editorial links. If `ANTHROPIC_API_KEY` is set, Maayu writes an honest Hinglish review on top.
 
 **Revision sprint** (`/revise`): due reviews first, then solved-but-never-revised problems in sheet order. Approach from memory with a timer, then code, then recalled / partial / forgot. Forgot → 3 days, partial → 7, recalled → 21; two clean recalls at 21 days → mastered. Marking a problem "struggled" or "needed solution" on the sheet also brings it back in 3 days. Step tests: 2–3 unseen problems from a step, timed; unlocked once the step's solved problems are all revised once.
 
-**Progress** (`/progress`): streak, activity calendar, A2Z per week and per step, weak topics (with the evidence for each), rating graph, readiness per company tier with what's dragging it down, and **Senior's take**: an AI read of all of it.
+**Progress** (`/progress`): streak, activity calendar, A2Z per week and per step, weak topics (with the evidence for each), rating graph, readiness per company tier with what's dragging it down, and **Maayu's take**: an AI read of all of it.
 
 ## Planner (Phase 3)
 
@@ -158,12 +164,12 @@ Pictures are stored through `src/lib/storage`: local disk (`uploads/`, gitignore
 
 ## Mentor + tests (Phase 5)
 
-**Senior** (`/mentor`): a chat that knows your profile, progress, roadmap, learning speed, last 7 days of check-ins, BarberBook status, contests, test scores and notebook titles. That data snapshot (~1.5k tokens) is attached to your first message, and again once per day in long chats. It replies in Hinglish and gives hints before solutions, unless you ask for the full answer.
+**Maayu** (`/mentor`): a chat that knows your profile, progress, roadmap, learning speed, last 7 days of check-ins, BarberBook status, contests, test scores and notebook titles. That data snapshot (~1.5k tokens) is attached to your first message, and again once per day in long chats. It replies in Hinglish and gives hints before solutions, unless you ask for the full answer.
 * **Web search:** Claude uses Anthropic's web search tool (up to 5 searches per reply); Gemini uses Google Search grounding. Sources are listed under each reply. **+ suggest for Resources** adds a link as pending on `/resources`; nothing is added until you approve it there.
 * Chats are kept (past chats list, delete). Claude replies stream as they're written; Gemini replies arrive in one piece.
 * Each web search is billed on top of tokens (Anthropic charges per 1,000 searches), so a search-heavy reply costs more than a plain one.
 
-**Weekly review:** on Sunday, Today links to **Run this week's review** on `/progress`. It re-plans the roadmap from your real pace first (deterministic, with a diff), then Senior writes the review: progress vs the roadmap, whether Amazon is on track and why, what slipped, what the re-plan changed, and next week's focus. When deployed, the cron runs it on its own on Sunday evenings (IST, after 6 pm).
+**Weekly review:** on Sunday, Today links to **Run this week's review** on `/progress`. It re-plans the roadmap from your real pace first (deterministic, with a diff), then Maayu writes the review: progress vs the roadmap, whether Amazon is on track and why, what slipped, what the re-plan changed, and next week's focus. When deployed, the cron runs it on its own on Sunday evenings (IST, after 6 pm).
 
 **Learning-speed model** (`src/lib/planner/speed.ts`, deterministic). Per A2Z step it measures:
 * time taken vs the expected time for the difficulty (Easy 15 / Medium 30 / Hard 45 min), and problems per hour
@@ -178,10 +184,10 @@ With 5+ data points it rates the step WEAK / OK / STRONG, overriding the profile
 * **Step tests:** on the Saturday of the roadmap week they're planned in.
 * **Concept quizzes:** weekly for each CS subject you've started, and for BarberBook once a milestone is under way. A review quiz whenever wrong answers are due.
 * **Mixed revision test:** every 2 weeks. Three problems across the topics you've covered, weighted to weak steps.
-* **OA simulations:** weekly in the last 6 weeks before the season. Amazon-style runs on Saturdays: 2 coding problems in ~70 min, a work-style survey and a short work simulation. Bank/fintech runs on Sundays: 2 coding problems + CS MCQs + aptitude. Each sim's card links to Senior to check the current format with web search.
+* **OA simulations:** weekly in the last 6 weeks before the season. Amazon-style runs on Saturdays: 2 coding problems in ~70 min, a work-style survey and a short work simulation. Bank/fintech runs on Sundays: 2 coding problems + CS MCQs + aptitude. Each sim's card links to Maayu to check the current format with web search.
 
 Quiz and test details:
-* **Quizzes:** MCQs are graded exactly. With an AI key, Senior writes fresh questions, focused on what you've studied and got wrong before, and grades short answers. Without one, quizzes use the built-in bank and you grade short answers against the reference.
+* **Quizzes:** MCQs are graded exactly. With an AI key, Maayu writes fresh questions, focused on what you've studied and got wrong before, and grades short answers. Without one, quizzes use the built-in bank and you grade short answers against the reference.
 * **Spaced repetition:** wrong answers come back after 3 days, partial ones after 7, then 21, 21 and 45 days.
 * **Coding sections:** you solve the problems on LeetCode and mark the result.
 * **What results feed:** the learning-speed model, the roadmap's CS strengths, and readiness.
@@ -192,7 +198,7 @@ Quiz and test details:
 
 - **/mocks**: AI mock interviews (DSA, CS fundamentals, project deep-dive, behavioural/Amazon LPs, LLD, HR), streamed via `/api/mocks/[id]`. End one for a scorecard (problem solving, communication, code quality, CS depth), fixes, and a follow-up task that goes into the daily plan (one a day). Mocks with real people can be logged with a self-scorecard and need no AI key.
 - **Cadence**: one every 2 weeks early, weekly from 8 weeks out, 2 a week from 6, 3 a week in the final month (every third with a real person), plus a tailored mock before each company interview. Mocks and company dates show on /tests and Today.
-- **/placement**: company tracker (status, CGPA eligibility, OA/interview dates, notes), "Research with Senior" (web search with sources), day-before checklists, resume check against BarberBook milestones (+ optional AI review), STAR stories with LP coverage, HR answers.
+- **/placement**: company tracker (status, CGPA eligibility, OA/interview dates, notes), "Research with Maayu" (web search with sources), day-before checklists, resume check against BarberBook milestones (+ optional AI review), STAR stories with LP coverage, HR answers.
 - Code: `src/lib/mocks/` (core, service, schedule), `src/lib/placement/`, `src/lib/ai/mock.ts`, `src/lib/ai/placement.ts`. Tests: `tests/phase6.test.ts`.
 
 ## How the A2Z import works

@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { allTopics, listNotes, notesForToday, type NoteListItem } from "@/lib/notebook/queries";
 import { MarkReviewed } from "./ui";
 
-export const metadata = { title: "Notebook · Senior" };
+export const metadata = { title: "Notebook · Maayu" };
 
 type SP = Promise<{ q?: string; topic?: string }>;
 

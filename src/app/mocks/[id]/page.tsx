@@ -9,7 +9,7 @@ import type { MockSetup } from "@/lib/ai/mock";
 import { InterviewRoom } from "./room";
 import { DeleteMock } from "../ui";
 
-export const metadata = { title: "Mock interview · Senior" };
+export const metadata = { title: "Mock interview · Maayu" };
 
 const VERDICT: Record<string, { label: string; tone: string }> = {
   strong_hire: { label: "Strong hire", tone: "text-accent" },

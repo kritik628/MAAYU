@@ -13,7 +13,7 @@ const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}
 const esc = (s: string) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
 
 export function buildIcs(events: IcsEvent[], now = new Date()): string {
-  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Senior//Contests//EN", "CALSCALE:GREGORIAN", "X-WR-CALNAME:Contests (Senior)"];
+  const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Maayu//Contests//EN", "CALSCALE:GREGORIAN", "X-WR-CALNAME:Contests (Maayu)"];
   for (const e of events) {
     const end = new Date(e.start.getTime() + e.durationSec * 1000);
     lines.push(

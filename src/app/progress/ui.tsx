@@ -7,7 +7,7 @@ export function AskSenior({ enabled, hasTake }: { enabled: boolean; hasTake: boo
   const [pending, start] = useTransition();
   const [err, setErr] = useState<string | null>(null);
   if (!enabled)
-    return <p className="text-xs text-faint">AI is off. Add ANTHROPIC_API_KEY or GEMINI_API_KEY to .env and restart to get Senior&apos;s honest analysis of these numbers.</p>;
+    return <p className="text-xs text-faint">AI is off. Add ANTHROPIC_API_KEY or GEMINI_API_KEY to .env and restart to get Maayu&apos;s honest analysis of these numbers.</p>;
   return (
     <div className="flex flex-wrap items-center gap-2">
       <button
@@ -20,7 +20,7 @@ export function AskSenior({ enabled, hasTake }: { enabled: boolean; hasTake: boo
           })
         }
       >
-        {pending ? "Senior is reading your numbers… (up to a minute)" : hasTake ? "Re-analyse me" : "Analyse me"}
+        {pending ? "Maayu is reading your numbers… (up to a minute)" : hasTake ? "Re-analyse me" : "Analyse me"}
       </button>
       {err && <span className="text-xs text-bad">{err}</span>}
     </div>

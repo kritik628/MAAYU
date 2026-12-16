@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 
 const links = [
   { href: "/", label: "Today" },
-  { href: "/mentor", label: "Senior" },
+  { href: "/mentor", label: "Maayu" },
   { href: "/dsa", label: "DSA" },
   { href: "/revise", label: "Revise" },
   { href: "/tests", label: "Tests" },
@@ -18,6 +18,7 @@ const links = [
   { href: "/placement", label: "Placement" },
   { href: "/barberbook", label: "BarberBook" },
   { href: "/resources", label: "Resources" },
+  { href: "/calm", label: "Quiet" },
   { href: "/profile", label: "Profile" },
 ];
 
@@ -26,7 +27,7 @@ export function Nav() {
     <header className="sticky top-0 z-20 border-b border-line bg-bg/90 pt-[env(safe-area-inset-top)] backdrop-blur">
       <div className="relative mx-auto flex max-w-4xl items-center gap-1 px-4 py-2.5 sm:px-6">
         <Link href="/" className="mr-3 font-serif text-lg tracking-tight text-ink">
-          Senior
+          Maayu
         </Link>
         <nav className="nav-scroll hidden flex-1 gap-0.5 overflow-x-auto text-sm sm:flex">
           {/* The active highlight needs the URL; the links themselves render statically. */}

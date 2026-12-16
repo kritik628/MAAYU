@@ -9,7 +9,7 @@ import { diffDays, type CalendarEvent } from "@/lib/tests/calendar";
 import { aiEnabled } from "@/lib/ai/senior";
 import { StartButton } from "./ui";
 
-export const metadata = { title: "Tests · Senior" };
+export const metadata = { title: "Tests · Maayu" };
 
 const dayLabel = (ymd: string, today: string) => {
   const d = diffDays(ymd, today);
@@ -124,7 +124,7 @@ async function Content() {
         </ul>
         <p className="mt-2 text-xs text-faint">
           {ai
-            ? "Senior writes fresh questions each time (focused on what you've studied and got wrong before) and grades short answers."
+            ? "Maayu writes fresh questions each time (focused on what you've studied and got wrong before) and grades short answers."
             : "AI is off: quizzes use the built-in bank and you self-grade short answers. Add ANTHROPIC_API_KEY or GEMINI_API_KEY for fresh questions and grading."}{" "}
           Wrong answers come back in 3 days, then 7, 21…
         </p>
@@ -148,7 +148,7 @@ async function Content() {
                     href={`/mentor?q=${encodeURIComponent(k === "AMAZON" ? "Amazon SDE-1 / intern OA ka current format kya hai India mein? Search karke batao, recent experiences ke saath." : "Indian banks/fintech (Goldman, JPMorgan, Morgan Stanley, etc.) ke SDE OA ka current format kya hai? Search karke batao.")}`}
                     className="text-xs text-accent hover:underline"
                   >
-                    Check the current format with Senior →
+                    Check the current format with Maayu →
                   </Link>
                 </div>
               </div>

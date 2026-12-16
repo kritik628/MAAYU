@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Poster } from "@/components/posters/Poster";
+import { istDayNumber, quoteIndexForDay } from "@/lib/quotes";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { SyncButton } from "@/components/SyncButton";
@@ -18,6 +20,12 @@ export default function Home() {
       <Today />
     </Suspense>
   );
+}
+
+/** IST time of day. */
+function greeting(now: Date) {
+  const h = (now.getUTCHours() + 5 + Math.floor((now.getUTCMinutes() + 30) / 60)) % 24;
+  return h < 5 ? "Still up" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : h < 22 ? "Good evening" : "Late night";
 }
 
 const fmtTime = (d: Date) => new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }).format(d);
@@ -61,9 +69,15 @@ async function Today() {
       <header>
         <p className="text-sm text-muted">{new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" }).format(now)}</p>
         <h1 className="mt-1 font-serif text-3xl leading-tight">
-          {profile ? `Hi ${profile.name.split(" ")[0]}.` : "Hi."} {daysLeft !== null && <span className="text-muted">{daysLeft} days to placement season.</span>}
+          {greeting(now)}{profile ? `, ${profile.name.split(" ")[0]}.` : "."} {daysLeft !== null && <span className="text-muted">{daysLeft} days to placement season.</span>}
         </h1>
       </header>
+
+      <Poster index={quoteIndexForDay(istDayNumber(now.getTime()))} size="hero" label="Today's poster" />
+      <p className="-mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-faint">
+        <Link href="/calm" className="hover:text-ink">Need a minute? Quiet room →</Link>
+        <Link href="/wall" className="hover:text-ink">Poster wall →</Link>
+      </p>
 
       {!diagnostic && (
         <section className="rounded-xl border border-dashed border-line p-4 text-sm text-muted">
@@ -225,7 +239,7 @@ async function TestsToday() {
           <Link href="/progress" className="text-ink underline">
             run the weekly review
           </Link>{" "}
-          (re-plan from your real pace, then Senior&apos;s take on the week).
+          (re-plan from your real pace, then Maayu&apos;s take on the week).
         </p>
       )}
     </div>

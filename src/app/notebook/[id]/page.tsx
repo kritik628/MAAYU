@@ -8,7 +8,7 @@ import { parseTags } from "@/lib/notebook/queries";
 import { fileUrl } from "@/lib/storage";
 import { DeleteNote, MarkReviewed } from "../ui";
 
-export const metadata = { title: "Note · Senior" };
+export const metadata = { title: "Note · Maayu" };
 
 const fmt = (d: Date) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" }).format(d);
 const STATUS: Record<string, string> = { NOT_STARTED: "not started", SOLVED: "solved", REVISED: "revised", MASTERED: "mastered" };

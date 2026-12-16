@@ -14,7 +14,7 @@ export async function GET(req: Request) {
   return Response.json({ ok: true, at: report.at, analysis: report.analysis, weekly: await sundayReview() });
 }
 
-/** Sunday evening (IST, from 6 pm): re-plan + Senior's weekly review, once per week. */
+/** Sunday evening (IST, from 6 pm): re-plan + Maayu's weekly review, once per week. */
 async function sundayReview(now = new Date()) {
   const ist = new Date(now.getTime() + 5.5 * 3600e3);
   if (ist.getUTCDay() !== 0 || ist.getUTCHours() < 18 || !aiEnabled()) return "skipped";

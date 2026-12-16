@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { db } from "@/lib/db";
 import { StepTestRunner } from "./runner";
 
-export const metadata = { title: "Step test · Senior" };
+export const metadata = { title: "Step test · Maayu" };
 
 export default function TestPage(props: { params: Promise<{ id: string }> }) {
   return (

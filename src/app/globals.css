@@ -188,3 +188,90 @@ details > summary::-webkit-details-marker {
   .field { font-size: 1rem; }
   .btn { min-height: 2.5rem; }
 }
+
+/* ───────── Quote posters ───────── */
+/* Each poster has its own muted print palette (posters on a wall, not UI chrome), so they read on both themes. */
+.poster { --p-bg: #2f3a2e; --p-bg2: #445443; --p-ink: #eef0e2; --p-accent: #b9cfa5;
+  position: relative; overflow: hidden; isolation: isolate; border-radius: 1rem;
+  background: linear-gradient(155deg, var(--p-bg), var(--p-bg2)); color: var(--p-ink);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 10px 30px -12px rgb(0 0 0 / 0.45); }
+.poster::after { /* paper grain */
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.18; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+.poster-sage  { --p-bg: #2f3a2e; --p-bg2: #46574a; --p-ink: #eef0e2; --p-accent: #b9cfa5; }
+.poster-dusk  { --p-bg: #1d2636; --p-bg2: #3a4a63; --p-ink: #e9edf4; --p-accent: #d9bd8c; }
+.poster-clay  { --p-bg: #efe2d1; --p-bg2: #dcc0a3; --p-ink: #3a2a1e; --p-accent: #a2543a; }
+.poster-ochre { --p-bg: #f3e8cb; --p-bg2: #e4cc93; --p-ink: #2e2716; --p-accent: #7a5d1c; }
+.poster-plum  { --p-bg: #2c2231; --p-bg2: #4d3a52; --p-ink: #f2e8f0; --p-accent: #d9adc6; }
+.poster-ink   { --p-bg: #151413; --p-bg2: #2a2722; --p-ink: #f0e8d9; --p-accent: #e3b96c; }
+.poster-mist  { --p-bg: #e7ebe6; --p-bg2: #c9d4cc; --p-ink: #22302a; --p-accent: #4f7a67; }
+.poster-motif { position: absolute; z-index: -1; color: var(--p-accent); pointer-events: none; }
+.poster-text  { font-family: var(--font-serif), Georgia, serif; text-wrap: balance; }
+.poster-btn { border-radius: 9999px; padding: 0.3rem 0.55rem; font-size: 0.8rem; line-height: 1; color: var(--p-ink);
+  background: color-mix(in srgb, var(--p-ink) 10%, transparent); transition: background 0.15s, transform 0.15s; }
+.poster-btn:hover { background: color-mix(in srgb, var(--p-ink) 18%, transparent); }
+.poster-btn:active { transform: scale(0.94); }
+@keyframes poster-in { from { opacity: 0; transform: translateY(6px); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+.poster-swap { animation: poster-in 0.5s ease-out both; }
+@keyframes heart-pop { 0% { transform: scale(1); } 45% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.heart-pop { animation: heart-pop 0.3s ease-out; }
+
+/* ───────── Quiet room ───────── */
+.calm-sky { background:
+  radial-gradient(900px 500px at 50% 115%, color-mix(in srgb, #e3b96c 22%, transparent), transparent 70%),
+  radial-gradient(700px 420px at 15% -10%, color-mix(in srgb, #6d7fa6 30%, transparent), transparent 70%),
+  linear-gradient(180deg, #12151d 0%, #1b1d26 45%, #231f22 100%);
+  color: #ece4d6; }
+[data-theme="paper"] .calm-sky { background:
+  radial-gradient(900px 500px at 50% 115%, color-mix(in srgb, #f0c27a 35%, transparent), transparent 70%),
+  radial-gradient(700px 420px at 15% -10%, color-mix(in srgb, #a9c2d8 45%, transparent), transparent 70%),
+  linear-gradient(180deg, #e9eef1 0%, #f3efe6 55%, #f4e6d3 100%);
+  color: #2b2620; }
+.calm-sky .calm-muted { color: color-mix(in srgb, currentColor 62%, transparent); }
+.calm-chip { border: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-radius: 9999px; padding: 0.3rem 0.8rem; font-size: 0.8rem; transition: background 0.2s, border-color 0.2s; }
+.calm-chip[aria-pressed="true"] { background: color-mix(in srgb, currentColor 14%, transparent); border-color: color-mix(in srgb, currentColor 45%, transparent); }
+.calm-glass { background: color-mix(in srgb, currentColor 6%, transparent); border: 1px solid color-mix(in srgb, currentColor 14%, transparent); border-radius: 1rem; backdrop-filter: blur(6px); }
+
+@keyframes drift { 0% { transform: translate(0, 0); opacity: 0; } 15% { opacity: var(--o, 0.6); } 85% { opacity: var(--o, 0.6); } 100% { transform: translate(var(--dx, 20px), -110vh); opacity: 0; } }
+.mote { position: absolute; bottom: -10px; border-radius: 9999px; background: #f6d79a; filter: blur(0.5px); box-shadow: 0 0 10px 2px rgb(246 215 154 / 0.45); animation: drift linear infinite; }
+[data-theme="paper"] .mote { background: #fff8e6; box-shadow: 0 0 12px 3px rgb(255 236 190 / 0.9); }
+@keyframes fall { from { transform: translateY(-20vh); } to { transform: translateY(120vh); } }
+.raindrop { position: absolute; top: 0; width: 1px; height: 14vh; background: linear-gradient(transparent, rgb(200 215 235 / 0.35)); animation: fall linear infinite; }
+[data-theme="paper"] .raindrop { background: linear-gradient(transparent, rgb(90 110 140 / 0.3)); }
+
+.breath { border-radius: 9999px; transition: transform 0.12s linear;
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, #f4d9a6 55%, transparent), color-mix(in srgb, #93ad8c 25%, transparent) 60%, transparent 72%);
+  box-shadow: 0 0 80px 10px color-mix(in srgb, #f4d9a6 18%, transparent); }
+.breath-ring { border-radius: 9999px; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
+
+@keyframes let-go { 0% { opacity: 1; filter: blur(0); transform: none; letter-spacing: normal; } 100% { opacity: 0; filter: blur(10px); transform: translateY(-40px) scale(1.04); letter-spacing: 0.25em; } }
+.letting-go { animation: let-go 2.4s ease-in forwards; pointer-events: none; }
+
+/* ───────── Atmosphere: soft lamp glow + paper grain behind every page ───────── */
+body {
+  background-image:
+    radial-gradient(1100px 520px at 50% -260px, color-mix(in srgb, var(--accent) 13%, transparent), transparent 75%),
+    radial-gradient(800px 480px at 105% 10%, color-mix(in srgb, var(--warn) 7%, transparent), transparent 70%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.05;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+[data-theme="paper"] body::before { opacity: 0.07; }
+
+/* Pages settle in gently. */
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+main > * > * { animation: rise 0.45s ease-out both; }
+main > * > *:nth-child(2) { animation-delay: 0.05s; }
+main > * > *:nth-child(3) { animation-delay: 0.1s; }
+main > * > *:nth-child(4) { animation-delay: 0.15s; }
+main > * > *:nth-child(n + 5) { animation-delay: 0.2s; }
+
+/* Things you touch respond. */
+.btn { transition: border-color 0.15s, opacity 0.15s, transform 0.12s, background 0.15s; }
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn-accent { box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--accent) 70%, transparent); }
+main section.rounded-xl { transition: border-color 0.25s, box-shadow 0.25s; }
+main section.rounded-xl:hover { border-color: color-mix(in srgb, var(--line) 55%, var(--muted)); box-shadow: 0 8px 28px -16px rgb(0 0 0 / 0.35); }

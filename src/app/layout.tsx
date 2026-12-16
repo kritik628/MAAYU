@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Source_Serif_4, JetBrains_Mono } from "next/font/google";
+import { Suspense } from "react";
 import { Nav } from "@/components/Nav";
+import { FooterQuote } from "@/components/posters/FooterQuote";
 import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -8,9 +10,9 @@ const serif = Source_Serif_4({ variable: "--font-serif", subsets: ["latin"] });
 const mono = JetBrains_Mono({ variable: "--font-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Senior",
+  title: "Maayu",
   description: "Personal placement-prep mentor",
-  appleWebApp: { capable: true, title: "Senior", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Maayu", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {
@@ -36,7 +38,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full">
         <Nav />
-        <main className="mx-auto w-full max-w-4xl px-4 pb-24 pt-6 sm:px-6 sm:pt-10">{children}</main>
+        <main className="mx-auto w-full max-w-4xl px-4 pb-16 pt-6 sm:px-6 sm:pt-10">{children}</main>
+        <Suspense>
+          <FooterQuote />
+        </Suspense>
       </body>
     </html>
   );

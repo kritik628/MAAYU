@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { Poster } from "@/components/posters/Poster";
+import { indicesFor } from "@/lib/quotes";
 import { AMBIENT_LABEL, AmbientPlayer, type Ambient } from "@/lib/focus/ambient";
 import { PRESETS, advance, initial, mmss, pause, phaseMs, remaining, reset, start, takeMinutes, tick, type Settings, type TimerState } from "@/lib/focus/pomodoro";
 import { KIND_LABEL } from "../../today-ui";
@@ -9,6 +11,8 @@ import { completeFromFocus, logFocus } from "../actions";
 
 type Item = { id: number; kind: string; title: string; url: string | null; detail: string | null; minutes: number; status: string; focusMin: number; carryCount: number };
 
+const CALM = indicesFor("calm");
+const PUSH = indicesFor("push");
 const PHASE_LABEL = { WORK: "Focus", SHORT: "Short break", LONG: "Long break" } as const;
 
 function load<T>(key: string, fallback: T): T {
@@ -86,10 +90,10 @@ export function FocusRoom({ item }: { item: Item }) {
 
   const left = ready ? remaining(t, now) : phaseMs("WORK", settings);
   useEffect(() => {
-    document.title = ready && t.running ? `${mmss(left)} · ${PHASE_LABEL[t.phase]}` : "Focus · Senior";
+    document.title = ready && t.running ? `${mmss(left)} · ${PHASE_LABEL[t.phase]}` : "Focus · Maayu";
   }, [left, t.running, t.phase, ready]);
   useEffect(() => () => {
-    document.title = "Senior";
+    document.title = "Maayu";
     player.current?.close();
   }, []);
 
@@ -179,6 +183,9 @@ export function FocusRoom({ item }: { item: Item }) {
               <p className="text-sm text-muted">Nothing else open on today&apos;s plan.</p>
             )}
             <Link href="/" className="btn">Back to Today</Link>
+            <div className="mx-auto max-w-sm pt-6 text-left">
+              <Poster index={PUSH[item.id % PUSH.length]} size="compact" mood="push" label="well done" />
+            </div>
           </div>
         ) : (
           <>
@@ -205,6 +212,13 @@ export function FocusRoom({ item }: { item: Item }) {
               </div>
               <p className="hidden text-xs text-faint sm:block">Space to start or pause</p>
             </div>
+
+            {t.phase !== "WORK" && (
+              <div className="mx-auto mt-10 w-full max-w-sm">
+                <p className="mb-3 text-center text-xs text-muted">Stand up. Drink water. Look at something far away.</p>
+                <Poster index={CALM[(t.done + item.id) % CALM.length]} size="compact" mood="calm" label="break" />
+              </div>
+            )}
 
             <div className="mt-12 space-y-4 text-sm">
               <div className="flex flex-wrap items-center justify-center gap-2">

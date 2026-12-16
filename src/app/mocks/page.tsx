@@ -9,7 +9,7 @@ import { istYmd } from "@/lib/planner/service";
 import { nowMs } from "@/lib/time";
 import { FollowUpToggle, HumanMockForm, RoundPicker, StartMockButton } from "./ui";
 
-export const metadata = { title: "Mocks · Senior" };
+export const metadata = { title: "Mocks · Maayu" };
 
 const day = (ymd: string, today: string) => {
   const d = Math.round((Date.parse(ymd) - Date.parse(today)) / 86400e3);

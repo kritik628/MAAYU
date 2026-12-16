@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { db } from "@/lib/db";
 import { FocusRoom } from "./room";
 
-export const metadata = { title: "Focus · Senior" };
+export const metadata = { title: "Focus · Maayu" };
 
 export default function FocusPage({ params }: { params: Promise<{ id: string }> }) {
   return (

@@ -62,7 +62,7 @@ export async function buildQuiz(db: PrismaClient, subject: string, now = new Dat
       const created = await aiQuestions(db, subject, missing, now);
       ids.push(...created);
     }
-    if (!ids.length) return { error: `No ${QUIZ_SUBJECTS[subject]} questions left in the bank. Add ANTHROPIC_API_KEY or GEMINI_API_KEY so Senior can write new ones.` };
+    if (!ids.length) return { error: `No ${QUIZ_SUBJECTS[subject]} questions left in the bank. Add ANTHROPIC_API_KEY or GEMINI_API_KEY so Maayu can write new ones.` };
   }
   const a = await db.quizAttempt.create({ data: { subject, itemIds: JSON.stringify(ids) } });
   return { attemptId: a.id };
@@ -250,7 +250,7 @@ export const OA_FORMATS = {
       { key: "cs", label: "CS fundamentals", minutes: 15, bank: [] as BankItem[], n: 10 },
       { key: "aptitude", label: "Aptitude", minutes: 20, bank: APTITUDE, n: 10 },
     ],
-    note: "DSA + CS MCQs (OOPs, DBMS, OS, CN) + quant/logical aptitude. Formats vary by company (HackerRank, Mettl, AMCAT); ask Senior to check a specific company.",
+    note: "DSA + CS MCQs (OOPs, DBMS, OS, CN) + quant/logical aptitude. Formats vary by company (HackerRank, Mettl, AMCAT); ask Maayu to check a specific company.",
   },
 } as const;
 export type OaKind = keyof typeof OA_FORMATS;
