@@ -10,12 +10,18 @@ placement tracker, BarberBook (resume project), resources, and Maayu (the AI men
 
 ## Run it on your laptop
 
-Requires Node 20+. **Everyday use: double-click `Start Maayu.cmd`.** It builds when the code changed, applies database
-migrations, opens http://localhost:3000 and keeps running until you close its window. Maayu listens on
-127.0.0.1 only, so nobody else on your Wi‑Fi can reach it.
+Requires Node 20+. Maayu runs as an **always-on background engine** on this laptop:
 
-* **Start with Windows (optional):** press Win+R, type `shell:startup`, and put a shortcut to `Start Maayu.cmd` in that folder.
-* **As a Chrome app:** open http://localhost:3000 in Chrome → ⋮ → Cast, save and share → **Install page as app**. It gets its own window and taskbar icon.
+* **Open it:** the **Maayu** icon on the desktop (or type "Maayu" in Windows search). It opens in its own Chrome
+  window with no tabs or address bar. If the engine isn't running yet, a "waking up" screen shows for a few seconds.
+* **Always on:** `launcher/engine.vbs` sits in your Windows Startup folder ("Maayu engine"), so the engine starts at
+  sign-in with no window. If it ever crashes it restarts by itself within ~10 s. It rebuilds only when the app's code changed.
+* **Works on its own:** every 3 hours it syncs LeetCode + Codeforces (marks solved A2Z problems, imports and analyzes
+  contests), on Sunday evening it runs the weekly review, and once a day it makes a backup. It runs whenever the laptop is
+  on and awake; while the laptop sleeps nothing runs, and it catches up a couple of minutes after it wakes or restarts.
+* **Stop it:** "Stop Maayu" in Windows search. **Logs:** `logs/maayu.log`.
+* Only this laptop can reach it (127.0.0.1). Your phone gets in through Tailscale (below).
+* `Start Maayu.cmd` does the same as the icon.
 
 First-time setup by hand (the start script does the same):
 
@@ -150,6 +156,8 @@ Railway bills by usage. A small always-on app like this usually fits its entry p
 
 
 ## AI
+
+**Easiest: open AI in the menu (`/connect`), paste a free Gemini key from aistudio.google.com/apikey, press Test & connect.** Maayu tests it and saves it to `.env` on this laptop.
 
 All AI calls go through `src/lib/ai/senior.ts`, with the same prompts and zod-validated JSON output on either provider:
 
