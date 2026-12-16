@@ -19,6 +19,7 @@ const links = [
   { href: "/barberbook", label: "BarberBook" },
   { href: "/resources", label: "Resources" },
   { href: "/calm", label: "Quiet" },
+  { href: "/connect", label: "AI" },
   { href: "/profile", label: "Profile" },
 ];
 

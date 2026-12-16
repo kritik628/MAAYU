@@ -281,7 +281,7 @@ function SeniorNote({ planId, note, aiOn }: { planId: number; note: PlanNote | n
     });
   }, [aiOn, note, planId]);
 
-  if (!aiOn) return <p className="text-xs text-faint">Maayu&apos;s daily review is off. Add ANTHROPIC_API_KEY or GEMINI_API_KEY to .env to get it.</p>;
+  if (!aiOn) return <p className="text-xs text-faint">Maayu&apos;s daily review is off: <Link href="/connect" className="underline">connect Gemini</Link> to get it.</p>;
   if (!note)
     return (
       <p className="text-xs text-muted">

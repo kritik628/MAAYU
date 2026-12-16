@@ -39,7 +39,7 @@ export function aiEnabled(): boolean {
   return aiProvider() !== null;
 }
 
-export const AI_OFF_HINT = "Add ANTHROPIC_API_KEY or GEMINI_API_KEY to .env";
+export const AI_OFF_HINT = "Connect Gemini on the Connect AI page (/connect)";
 
 /** Model id of the provider that will run the next call (for display). */
 export function aiModel(): string {
@@ -57,6 +57,11 @@ let gemini: GoogleGenAI | null = null;
 export function claudeClient(): Anthropic {
   claude ??= new Anthropic();
   return claude;
+}
+/** Forget cached clients, e.g. after a key was connected from the app. */
+export function resetAiClients() {
+  claude = null;
+  gemini = null;
 }
 export function geminiClient(): GoogleGenAI {
   gemini ??= new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });

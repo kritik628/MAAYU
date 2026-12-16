@@ -197,3 +197,20 @@ describe("backups", () => {
     expect(toPrune(days.slice(0, 3))).toEqual([]);
   });
 });
+
+describe("connect Gemini: .env editing", () => {
+  it("replaces a key in place, adds a new one, removes one, keeps the rest", async () => {
+    const { setEnvVar, plausibleKey } = await import("@/lib/env-file");
+    const env = 'DATABASE_URL="file:./dev.db"\nGEMINI_API_KEY=""\n# comment\n';
+    const set = setEnvVar(env, "GEMINI_API_KEY", "AIzaTest_123456789012345");
+    expect(set).toContain('GEMINI_API_KEY="AIzaTest_123456789012345"');
+    expect(set).toContain('DATABASE_URL="file:./dev.db"');
+    expect(set).toContain("# comment");
+    expect(set.match(/GEMINI_API_KEY/g)).toHaveLength(1);
+    expect(setEnvVar(set, "GEMINI_API_KEY", null)).not.toContain("GEMINI_API_KEY");
+    expect(setEnvVar("", "AI_PROVIDER", "gemini")).toBe('AI_PROVIDER="gemini"\n');
+    expect(plausibleKey("AIzaSyA1234567890abcdefghijklmnop")).toBe(true);
+    expect(plausibleKey("has space in it 1234567890")).toBe(false);
+    expect(plausibleKey("short")).toBe(false);
+  });
+});

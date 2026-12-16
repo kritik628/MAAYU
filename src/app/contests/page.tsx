@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { db, parseJsonArray } from "@/lib/db";
@@ -200,7 +201,7 @@ async function Content() {
                   </div>
                 ) : (
                   <p className="text-xs text-faint">
-                    {aiEnabled() ? "No AI review yet. Re-analyze to generate one." : "AI review is off. Add ANTHROPIC_API_KEY or GEMINI_API_KEY to .env to get Maayu's written review."}
+                    {aiEnabled() ? "No AI review yet. Re-analyze to generate one." : <>AI review is off: <Link href="/connect" className="underline">connect Gemini</Link> to get Maayu&apos;s written review.</>}
                   </p>
                 )}
                 <Reanalyze id={c.id} />

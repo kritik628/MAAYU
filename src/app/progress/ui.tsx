@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 
 import { useState, useTransition } from "react";
 import { askSenior, requestWeeklyReview } from "./actions";
@@ -7,7 +8,7 @@ export function AskSenior({ enabled, hasTake }: { enabled: boolean; hasTake: boo
   const [pending, start] = useTransition();
   const [err, setErr] = useState<string | null>(null);
   if (!enabled)
-    return <p className="text-xs text-faint">AI is off. Add ANTHROPIC_API_KEY or GEMINI_API_KEY to .env and restart to get Maayu&apos;s honest analysis of these numbers.</p>;
+    return <p className="text-xs text-faint">AI is off: <Link href="/connect" className="underline">connect Gemini</Link> to get Maayu&apos;s honest analysis of these numbers.</p>;
   return (
     <div className="flex flex-wrap items-center gap-2">
       <button
@@ -30,7 +31,7 @@ export function AskSenior({ enabled, hasTake }: { enabled: boolean; hasTake: boo
 export function WeeklyButton({ enabled, has }: { enabled: boolean; has: boolean }) {
   const [pending, start] = useTransition();
   const [err, setErr] = useState<string | null>(null);
-  if (!enabled) return <p className="text-xs text-faint">Needs an AI key (ANTHROPIC_API_KEY or GEMINI_API_KEY).</p>;
+  if (!enabled) return <p className="text-xs text-faint">Needs AI: <Link href="/connect" className="underline">connect Gemini</Link>.</p>;
   return (
     <div className="flex flex-wrap items-center gap-2">
       <button className="btn" disabled={pending} onClick={() => start(async () => { const r = await requestWeeklyReview(); setErr("error" in r ? r.error : null); })}>

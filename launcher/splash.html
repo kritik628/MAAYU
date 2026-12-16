@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Maayu</title>
+<style>
+  html,body{height:100%;margin:0;background:#1a1815;color:#e6dfd2;font:16px/1.5 system-ui,Segoe UI,sans-serif}
+  body{display:grid;place-items:center;text-align:center}
+  .duck{width:110px;animation:bob 1.2s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10px) rotate(4deg)}}
+  h1{font:700 2.4rem 'Segoe Print','Comic Sans MS',cursive;margin:.6rem 0 .2rem;color:#ffd166}
+  p{margin:.2rem 0;color:#a79f92}
+  .dots::after{content:'';animation:d 1.5s steps(4) infinite}
+  @keyframes d{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+  .err{display:none;color:#ff8fab;max-width:30rem}
+</style></head>
+<body><main>
+  <svg class="duck" viewBox="0 0 100 100" aria-hidden="true">
+    <path d="M16 62c0 15 15 24 34 24s32-9 32-21c0-9-7-13-15-13H53c4-4 6-9 6-14 0-11-8-18-18-18s-17 7-17 18c0 5 2 9 5 13-8 2-13 6-13 11z" fill="#ffd166" stroke="#3a2a10" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M58 33l14-2-12 9z" fill="#ff8c42" stroke="#3a2a10" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="45" cy="30" r="3" fill="#3a2a10"/>
+    <path d="M36 64c7 6 18 6 25 0" fill="none" stroke="#3a2a10" stroke-width="3" stroke-linecap="round"/>
+  </svg>
+  <h1>Maayu</h1>
+  <p class="dots" id="msg">Waking up</p>
+  <p id="sub">Usually a few seconds. After an update it takes about a minute.</p>
+  <p class="err" id="err">This is taking unusually long. Close this window and open Maayu again.
+    If it still doesn't start, the details are in <code>logs\maayu.log</code> inside the Maayu folder.</p>
+</main>
+<script>
+  const t0 = Date.now(), lines = ["Waking up", "Brewing chai", "Sharpening pencils", "Loading your streak", "Almost there"];
+  let n = 0;
+  setInterval(() => { document.getElementById("msg").textContent = lines[++n % lines.length]; }, 4000);
+  (function poll() {
+    const img = new Image();
+    img.onload = () => location.replace("http://localhost:3000/");
+    img.onerror = () => {
+      if (Date.now() - t0 > 240000) { document.getElementById("err").style.display = "block"; document.getElementById("sub").style.display = "none"; }
+      setTimeout(poll, 1000);
+    };
+    img.src = "http://localhost:3000/icon.svg?" + Date.now();
+  })();
+</script>
+</body></html>

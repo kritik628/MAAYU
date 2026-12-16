@@ -65,7 +65,7 @@ export async function finishPlanTask(itemId: number) {
 
 /** Claude explains today's plan and reviews yesterday. Stored on the plan. */
 export async function requestPlanNote(planId: number): Promise<{ ok: true } | { error: string }> {
-  if (!aiEnabled()) return { error: "AI is off (no ANTHROPIC_API_KEY or GEMINI_API_KEY)." };
+  if (!aiEnabled()) return { error: "AI is off: connect Gemini on the Connect AI page (/connect)." };
   const plan = await db.dailyPlan.findUniqueOrThrow({ where: { id: planId }, include: { items: { orderBy: { order: "asc" } }, checkIn: true } });
   const today = istYmd(plan.date);
   const [profile, y] = await Promise.all([

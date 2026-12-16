@@ -125,7 +125,7 @@ async function Content() {
         <p className="mt-2 text-xs text-faint">
           {ai
             ? "Maayu writes fresh questions each time (focused on what you've studied and got wrong before) and grades short answers."
-            : "AI is off: quizzes use the built-in bank and you self-grade short answers. Add ANTHROPIC_API_KEY or GEMINI_API_KEY for fresh questions and grading."}{" "}
+            : <>AI is off: quizzes use the built-in bank and you self-grade short answers. {" "}<Link href="/connect" className="underline">connect Gemini</Link> for fresh questions and grading.</>}{" "}
           Wrong answers come back in 3 days, then 7, 21…
         </p>
       </Card>

@@ -117,7 +117,7 @@ export function Chat({ threadId, initial, aiOn, prefill }: { threadId: number | 
         }}
       >
         {error && <p className="mb-2 text-sm text-bad">{error}</p>}
-        {!aiOn && <p className="mb-2 text-sm text-warn">Maayu is offline: add ANTHROPIC_API_KEY or GEMINI_API_KEY to .env and restart.</p>}
+        {!aiOn && <p className="mb-2 text-sm text-warn">Maayu is offline: <Link href="/connect" className="underline">connect Gemini</Link> to start chatting.</p>}
         <div className="flex items-end gap-2">
           <textarea
             value={input}

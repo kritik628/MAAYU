@@ -112,7 +112,7 @@ async function Content() {
             ))}
           </ul>
         )}
-        {!ai && <p className="mt-2 text-xs text-warn">AI mocks need ANTHROPIC_API_KEY or GEMINI_API_KEY in .env. Mocks with real people can be logged without it.</p>}
+        {!ai && <p className="mt-2 text-xs text-warn">AI mocks need Gemini: <Link href="/connect" className="underline">connect Gemini</Link>. Mocks with real people can be logged without it.</p>}
       </Card>
 
       {followUps.length > 0 && (

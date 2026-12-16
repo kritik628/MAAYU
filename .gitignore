@@ -48,3 +48,4 @@ uploads/
 
 # backups (may also live in Google Drive via BACKUP_DIR)
 backups/
+logs/
