@@ -1,69 +1,233 @@
-import Image from "next/image";
+import Link from "next/link";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { SyncButton } from "@/components/SyncButton";
+import { db } from "@/lib/db";
+import { getSheetStats } from "@/lib/dsa/queries";
+import { daysUntil, nowMs } from "@/lib/time";
+import { aiEnabled, type PlanNote } from "@/lib/ai/senior";
+import { addDaysYmd, istMidnight, istYmd, mondayOf, yesterdaySummary } from "@/lib/planner/service";
+import { notesForToday } from "@/lib/notebook/queries";
+import { loadCalendar } from "@/lib/tests/calendar-db";
+import { resumeRisk } from "@/lib/placement/service";
+import { CheckInForm, PlanView, type CheckInDefaults } from "./today-ui";
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <Suspense fallback={<p className="text-muted">Loading…</p>}>
+      <Today />
+    </Suspense>
+  );
+}
+
+const fmtTime = (d: Date) => new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }).format(d);
+
+async function Today() {
+  await connection();
+  const now = new Date(nowMs());
+  const today = istYmd(now);
+  const date = istMidnight(today);
+  const [profile, sheet, milestones, plan, roadmapCount, diagnostic, contestsToday, lastSync, nextContest] = await Promise.all([
+    db.profile.findUnique({ where: { id: 1 } }),
+    getSheetStats(),
+    db.milestone.groupBy({ by: ["status"], _count: true }),
+    db.dailyPlan.findUnique({ where: { date }, include: { items: { orderBy: { order: "asc" } }, checkIn: true } }),
+    db.roadmap.count(),
+    db.diagnostic.findFirst({ where: { finishedAt: { not: null } } }),
+    db.contest.findMany({ where: { startTime: { gte: date, lt: istMidnight(addDaysYmd(today, 1)) } } }),
+    db.syncLog.findFirst({ where: { ok: true, source: "LEETCODE" }, orderBy: { id: "desc" } }),
+    db.contest.findFirst({ where: { startTime: { gt: now } }, orderBy: { startTime: "asc" } }),
+  ]);
+  const daysLeft = profile ? daysUntil(profile.placementSeasonStart, now) : null;
+  const unverified = milestones.filter((m) => m.status !== "VERIFIED").reduce((a, m) => a + m._count, 0);
+  const pct = sheet.total ? Math.round((sheet.solved / sheet.total) * 100) : 0;
+
+  const ci = plan?.checkIn;
+  const y = !plan ? await yesterdaySummary(db, today) : null;
+  const defaults: CheckInDefaults = {
+    didYesterday: ci?.didYesterday ?? y?.text ?? "",
+    hours: ci?.hoursAvailable ?? profile?.dailyHoursDefault ?? 4,
+    energy: (ci?.energy as CheckInDefaults["energy"]) ?? "OK",
+    blockers: ci?.blockers ?? "",
+    contests: contestsToday.map((c) => ({ name: c.name, time: fmtTime(c.startTime) })),
+    skipContest: contestsToday.some((c) => c.virtual),
+  };
+  const summary = plan?.summary ? (JSON.parse(plan.summary) as { notes: string[] }) : null;
+  const note = plan?.explanation ? (JSON.parse(plan.explanation) as PlanNote) : null;
+  const syncedAgo = lastSync?.finishedAt ? Math.round((now.getTime() - lastSync.finishedAt.getTime()) / 3600e3) : null;
+
+  return (
+    <div className="space-y-6">
+      <header>
+        <p className="text-sm text-muted">{new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" }).format(now)}</p>
+        <h1 className="mt-1 font-serif text-3xl leading-tight">
+          {profile ? `Hi ${profile.name.split(" ")[0]}.` : "Hi."} {daysLeft !== null && <span className="text-muted">{daysLeft} days to placement season.</span>}
+        </h1>
+      </header>
+
+      {!diagnostic && (
+        <section className="rounded-xl border border-dashed border-line p-4 text-sm text-muted">
+          {roadmapCount ? "Your roadmap uses defaults from your profile." : "First time here?"} A{" "}
+          <Link href="/diagnostic" className="text-ink underline">
+            2-hour diagnostic
+          </Link>{" "}
+          (6 timed problems + a 12-question CS quiz) sets your real baseline, so the roadmap stops guessing.
+        </section>
+      )}
+
+      {!plan ? (
+        <>
+          {syncedAgo === null || syncedAgo >= 3 ? (
+            <div className="flex flex-wrap items-center gap-2 text-xs text-faint">
+              <span>{syncedAgo === null ? "Never synced." : `Last LeetCode sync ${syncedAgo} h ago.`} Sync first so yesterday is prefilled correctly.</span>
+              <SyncButton lastSync={null} />
+            </div>
+          ) : null}
+          <CheckInForm d={defaults} />
+        </>
+      ) : (
+        <PlanView
+          planId={plan.id}
+          mode={plan.mode}
+          notes={summary?.notes ?? []}
+          note={note}
+          aiOn={aiEnabled()}
+          checkIn={defaults}
+          items={plan.items.map((i) => ({
+            id: i.id,
+            kind: i.kind,
+            title: i.title,
+            url: i.url,
+            minutes: i.minutes,
+            detail: i.detail,
+            status: i.status,
+            section: i.section,
+            carryCount: i.carryCount,
+            taskId: i.taskId,
+          }))}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      )}
+
+      {plan && <ReviseNotes />}
+      <TestsToday />
+
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Card href="/dsa" title="A2Z sheet" big={`${pct}%`}>
+          {sheet.solved}/{sheet.total} solved · {sheet.revised} revised
+        </Card>
+        <Card href="/barberbook" title="BarberBook claims" big={`${unverified}`}>
+          resume claims not yet verified
+        </Card>
+        <Card href="/contests" title="Next contest" big={nextContest ? fmtTime(nextContest.startTime) : "—"}>
+          {nextContest ? `${nextContest.name}, ${new Intl.DateTimeFormat("en-IN", { weekday: "short", timeZone: "Asia/Kolkata" }).format(nextContest.startTime)}` : "sync to load"}
+          {nextContest && !nextContest.registered ? " · not registered" : ""}
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function Card({ href, title, big, children }: { href: string; title: string; big: string; children: React.ReactNode }) {
+  return (
+    <Link href={href} className="block rounded-xl border border-line bg-surface p-4 transition hover:border-muted">
+      <div className="text-xs tracking-wide text-faint uppercase">{title}</div>
+      <div className="mt-1 font-serif text-3xl">{big}</div>
+      <div className="text-sm text-muted">{children}</div>
+    </Link>
+  );
+}
+
+/** Notebook revise mode, surfaced on Today once there's a plan. */
+async function ReviseNotes() {
+  const r = await notesForToday(db);
+  if (!r.topics.length) return null;
+  const n = r.notes.length;
+  return (
+    <p className="text-sm text-muted">
+      {n ? (
+        <>
+          <Link href="/notebook" className="text-ink underline">
+            {n} note{n > 1 ? "s" : ""}
+          </Link>{" "}
+          to re-read for today ({r.topics.slice(0, 3).join(", ")}). Five minutes before you start.
+        </>
+      ) : (
+        <>
+          No notes yet for today&apos;s topics.{" "}
+          <Link href={`/notebook/new?topic=${encodeURIComponent(r.topics[0])}`} className="text-ink underline">
+            Start one for {r.topics[0]}
+          </Link>{" "}
+          when you finish today&apos;s first problem.
+        </>
+      )}
+    </p>
+  );
+}
+
+/** Tests due today (from the test calendar), and the Sunday review nudge. */
+async function TestsToday() {
+  const now = new Date();
+  const [cal, weekly, risk, profile] = await Promise.all([
+    loadCalendar(db, now),
+    db.aiReview.findFirst({ where: { kind: "WEEKLY", refId: mondayOf(istYmd(now)) }, select: { id: true } }),
+    resumeRisk(db),
+    db.profile.findUnique({ where: { id: 1 }, select: { placementSeasonStart: true } }),
+  ]);
+  const tomorrow = addDaysYmd(cal.today, 1);
+  const todays = cal.events.filter((e) => e.date === cal.today && e.kind !== "MOCK" && e.kind !== "COMPANY");
+  const mock = cal.events.find((e) => e.date === cal.today && e.kind === "MOCK");
+  const company = cal.events.filter((e) => e.kind === "COMPANY" && (e.date === cal.today || e.date === tomorrow));
+  const sunday = new Date(`${cal.today}T00:00:00Z`).getUTCDay() === 0;
+  const daysLeft = profile ? Math.ceil((profile.placementSeasonStart.getTime() - now.getTime()) / 86400e3) : 999;
+  const claimWarn = risk && risk.unverified > 0 && daysLeft <= 45;
+  if (!todays.length && !mock && !company.length && !claimWarn && !(sunday && !weekly)) return null;
+  return (
+    <div className="space-y-1 text-sm text-muted">
+      {company.map((e) => (
+        <p key={e.title} className="text-ink">
+          {e.date === cal.today ? "Today" : "Tomorrow"}: {e.title}.{" "}
+          {e.start.type === "link" && (
+            <Link href={e.start.href} className="text-accent underline">
+              Day-before checklist
+            </Link>
+          )}
+        </p>
+      ))}
+      {todays.length > 0 && (
+        <p>
+          <Link href="/tests" className="text-ink underline">
+            {todays.length} test{todays.length > 1 ? "s" : ""} today
+          </Link>
+          : {todays.map((e) => e.title + (e.overdue ? " (overdue)" : "")).join(", ")}.
+        </p>
+      )}
+      {mock && (
+        <p>
+          <Link href="/mocks" className="text-ink underline">
+            {mock.title}
+          </Link>
+          {mock.overdue ? " (overdue)" : ""}
+          {mock.start.type === "link" ? ": with a real person this time (a senior, friend or peer platform)." : "."}
+        </p>
+      )}
+      {claimWarn && (
+        <p className="text-bad">
+          {risk.unverified} resume claim{risk.unverified > 1 ? "s are" : " is"} still unverified with {daysLeft} days to go.{" "}
+          <Link href="/placement/resume" className="underline">
+            Fix or reword
+          </Link>
+          .
+        </p>
+      )}
+      {sunday && !weekly && (
+        <p>
+          It&apos;s Sunday:{" "}
+          <Link href="/progress" className="text-ink underline">
+            run the weekly review
+          </Link>{" "}
+          (re-plan from your real pace, then Senior&apos;s take on the week).
+        </p>
+      )}
     </div>
   );
 }

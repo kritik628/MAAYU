@@ -1,26 +1,190 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Quiet-library theme: warm soft dark by default, "paper" light mode. One muted accent. */
+:root,
+[data-theme="dark"] {
+  --bg: #1a1815;
+  --surface: #221f1b;
+  --surface-2: #2a2621;
+  --line: #36312a;
+  --ink: #e6dfd2;
+  --muted: #9d9485;
+  --faint: #6f675b;
+  --accent: #93ad8c; /* muted sage */
+  --accent-ink: #1a1815;
+  --warn: #c9a25f;
+  --bad: #c27c6b;
+  color-scheme: dark;
+}
+
+[data-theme="paper"] {
+  --bg: #f6f2e9;
+  --surface: #fdfaf3;
+  --surface-2: #f0eadd;
+  --line: #e2d9c7;
+  --ink: #2b2620;
+  --muted: #72695b;
+  --faint: #a39a8a;
+  --accent: #5b7b56;
+  --accent-ink: #fdfaf3;
+  --warn: #9a7430;
+  --bad: #a4523f;
+  color-scheme: light;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-series: var(--series-1);
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-serif);
+  --font-mono: var(--font-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--bg);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+/* Form controls share one calm style. */
+.field {
+  width: 100%;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.65rem;
+  color: var(--ink);
+  font-size: 0.9rem;
+  outline: none;
+}
+.field:focus {
+  border-color: var(--accent);
+}
+select.field {
+  padding-right: 1.5rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.875rem;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  transition: border-color 0.15s, opacity 0.15s;
+}
+.btn:hover {
+  border-color: var(--muted);
+}
+.btn:disabled {
+  opacity: 0.5;
+}
+.btn-accent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.btn-accent:hover {
+  opacity: 0.9;
+  border-color: var(--accent);
+}
+
+details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Small, satisfying tick feedback. */
+@keyframes tick {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+.tick {
+  animation: tick 0.25s ease-out;
+}
+
+.theme-icon-paper { display: none; }
+[data-theme="paper"] .theme-icon-paper { display: inline; }
+[data-theme="paper"] .theme-icon-dark { display: none; }
+
+/* Data-viz series color (validated: chroma, lightness band, ≥3:1 vs surface in each theme).
+   The UI sage accent is too gray to carry data. */
+:root, [data-theme="dark"] { --series-1: #62a552; }
+[data-theme="paper"] { --series-1: #3d8a37; }
+
+/* ───────── Notebook: markdown + code ───────── */
+.md { line-height: 1.75; font-size: 1rem; color: var(--ink); overflow-wrap: anywhere; }
+.md > * + * { margin-top: 0.9em; }
+.md h1, .md h2, .md h3 { font-family: var(--font-serif), Georgia, serif; line-height: 1.3; margin-top: 1.6em; }
+.md h1 { font-size: 1.5rem; } .md h2 { font-size: 1.25rem; } .md h3 { font-size: 1.08rem; }
+.md ul { list-style: disc; padding-left: 1.4em; } .md ol { list-style: decimal; padding-left: 1.4em; }
+.md li + li { margin-top: 0.25em; }
+.md a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.md blockquote { border-left: 2px solid var(--line); padding-left: 1em; color: var(--muted); }
+.md hr { border: 0; border-top: 1px solid var(--line); }
+.md table { border-collapse: collapse; font-size: 0.92em; display: block; overflow-x: auto; }
+.md th, .md td { border: 1px solid var(--line); padding: 0.35em 0.7em; text-align: left; }
+.md img { max-width: 100%; border-radius: 0.6rem; border: 1px solid var(--line); }
+.md :not(pre) > code { font-family: var(--font-mono), monospace; font-size: 0.88em; background: var(--surface-2); padding: 0.1em 0.35em; border-radius: 0.3em; }
+.md pre { background: var(--surface-2); border: 1px solid var(--line); border-radius: 0.6rem; padding: 0.9em 1em; overflow-x: auto; line-height: 1.55; }
+.md pre code { font-family: var(--font-mono), monospace; font-size: 0.86rem; background: none; }
+.md input[type="checkbox"] { margin-right: 0.4em; }
+
+/* highlight.js tokens, calm palette from the theme */
+.hljs-comment, .hljs-quote { color: var(--faint); font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-built_in, .hljs-type { color: var(--accent); }
+.hljs-string, .hljs-regexp, .hljs-addition { color: var(--warn); }
+.hljs-number, .hljs-literal, .hljs-symbol { color: var(--bad); }
+.hljs-title, .hljs-title.function_, .hljs-section { color: var(--ink); font-weight: 600; }
+.hljs-meta, .hljs-meta .hljs-keyword { color: var(--muted); }
+.hljs-attr, .hljs-variable, .hljs-params { color: var(--ink); }
+.hljs-deletion { color: var(--bad); }
+
+/* Nav: scrolls sideways when the links don't fit, without a scrollbar; the fade hints there's more. */
+.nav-scroll { scrollbar-width: none; mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent); }
+.nav-scroll::-webkit-scrollbar { display: none; }
+
+/* Markdown task lists: checkbox instead of a bullet */
+.md li:has(> input[type="checkbox"]) { list-style: none; margin-left: -1.3em; }
+
+/* Respect reduced motion: no tick bounce, no smooth scrolling. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Phones: no iOS zoom-on-focus (inputs ≥16px), comfortable tap targets. */
+@media (max-width: 639px) {
+  .field { font-size: 1rem; }
+  .btn { min-height: 2.5rem; }
 }

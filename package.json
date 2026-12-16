@@ -6,21 +6,44 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:seed": "tsx prisma/seed.ts",
+    "db:migrate": "prisma migrate dev",
+    "a2z:fetch": "tsx scripts/a2z-fetch.ts",
+    "links:verify": "tsx scripts/verify-links.ts",
+    "test": "vitest run",
+    "setup": "prisma migrate deploy && tsx prisma/seed.ts",
+    "sync": "tsx --env-file=.env scripts/sync.ts",
+    "reanalyze": "tsx --env-file=.env scripts/reanalyze.ts",
+    "postinstall": "prisma generate",
+    "start:prod": "prisma migrate deploy && tsx prisma/seed.ts && next start -H 0.0.0.0"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
+    "@google/genai": "^3.10.0",
+    "@prisma/client": "^6.19.3",
     "next": "16.5.2",
+    "prisma": "^6.19.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-markdown": "^10.1.0",
+    "rehype-highlight": "^7.0.2",
+    "remark-gfm": "^4.0.1",
+    "tsx": "^4.23.16",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.2",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
   }
 }

@@ -1,0 +1,622 @@
+// Senior — placement-prep mentor. SQLite for now; switch `provider` to
+// "postgresql" and DATABASE_URL to move to Postgres.
+// Enum-like fields are Strings validated in src/lib/enums.ts (portable across
+// SQLite/Postgres). JSON blobs are Strings holding JSON for the same reason.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────────────────── Profile ─────────────────────────
+
+model Profile {
+  id                   Int       @id @default(1) // single user
+  name                 String
+  college              String
+  degree               String
+  gradYear             Int?
+  placementSeasonStart DateTime
+  primaryGoal          String
+  language             String    @default("C++")
+  dsaLevel             String    // e.g. "intermediate"
+  leetcodeHandle       String?
+  codeforcesHandle     String?
+  strengths            String    @default("[]") // JSON string[]
+  weakTopics           String    @default("[]") // JSON string[]
+  biggestProblem       String?
+  notes                String?
+  dailyHoursDefault    Float     @default(4)
+  cgpa                 Float?    // for company eligibility (Phase 6)
+  updatedAt            DateTime  @updatedAt
+}
+
+model TargetCompany {
+  id             Int       @id @default(autoincrement())
+  name           String    @unique
+  avgCtcLpa      Float?
+  tier           String    // AMAZON | PRODUCT | FINTECH | STARTUP
+  isPrimary      Boolean   @default(false)
+  cgpaCutoff     Float?
+  eligibility    String?
+  processNotes   String?   // OA/interview pattern (Phase 6, web-searched)
+  status         String    @default("NOT_APPLIED") // NOT_APPLIED | APPLIED | OA | INTERVIEW | OFFER | REJECTED
+  sortOrder      Int       @default(0)
+  role           String?
+  oaAt           DateTime?
+  interviewAt    DateTime?
+  researchedAt   DateTime?
+  sourcesJson    String?   // [{url, title}] behind processNotes
+  myNotes        String?
+  checklistJson  String?   // {"<event ymd>": ["item key", ...]} ticked day-before items
+  mocks          MockInterview[]
+}
+
+// ───────────────────────── Project milestones ─────────────────────────
+
+model Project {
+  id          Int         @id @default(autoincrement())
+  name        String      @unique
+  repoUrl     String?
+  summary     String?
+  stack       String      @default("[]") // JSON string[]
+  milestones  Milestone[]
+}
+
+model Milestone {
+  id            Int                 @id @default(autoincrement())
+  projectId     Int
+  project       Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  key           String              // stable key, e.g. "booking-concurrency"
+  title         String
+  resumeClaim   String              // the exact claim the resume will make
+  acceptance    String              // how "verified" is judged
+  status        String              @default("NOT_STARTED") // NOT_STARTED | IN_PROGRESS | DONE | VERIFIED
+  evidenceCommit String?            // commit / PR URL
+  evidenceUrl   String?             // test output, load-test result, etc.
+  evidenceNote  String?
+  verifiedAt    DateTime?
+  sortOrder     Int                 @default(0)
+  questions     InterviewQuestion[]
+  planItems     PlanItem[]
+  tasks         MilestoneTask[]
+
+  @@unique([projectId, key])
+}
+
+model InterviewQuestion {
+  id          Int        @id @default(autoincrement())
+  milestoneId Int?
+  milestone   Milestone? @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
+  topic       String     // "BarberBook", "OS", "DBMS", "LP", ...
+  question    String
+  answerNotes String?
+  source      String     @default("SEED") // SEED | GENERATED | MANUAL
+  inPool      Boolean    @default(true)
+  nextReviewAt DateTime?
+  createdAt   DateTime   @default(now())
+}
+
+// ───────────────────────── DSA sheet ─────────────────────────
+
+model SheetStep {
+  id       Int            @id @default(autoincrement())
+  sheet    String         @default("A2Z")
+  slug     String
+  title    String
+  order    Int
+  subSteps SheetSubStep[]
+  problems Problem[]
+  stepTests StepTest[]
+
+  @@unique([sheet, slug])
+  planMode  String   @default("NORMAL") // NORMAL | SKIM (only Medium+ scheduled; Easy optional)
+}
+
+model SheetSubStep {
+  id       Int       @id @default(autoincrement())
+  stepId   Int
+  step     SheetStep @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  slug     String
+  title    String
+  order    Int
+  problems Problem[]
+
+  @@unique([stepId, slug])
+}
+
+model Problem {
+  id            Int              @id @default(autoincrement())
+  source        String           // A2Z | EXTRA
+  kind          String           @default("PRACTICE") // PRACTICE | LESSON (A2Z theory lessons)
+  slug          String           @unique // TUF slug for A2Z; own slug for extras
+  externalId    Int?             // TUF id
+  title         String
+  stepId        Int?
+  step          SheetStep?       @relation(fields: [stepId], references: [id])
+  subStepId     Int?
+  subStep       SheetSubStep?    @relation(fields: [subStepId], references: [id])
+  order         Int              @default(0) // position within the sheet
+  difficulty    String?          // TUF tier: basic | core | pro
+  lcDifficulty  String?          // Easy | Medium | Hard (filled by LeetCode sync)
+  estMinutes    Int?
+  isPremium     Boolean          @default(false)
+  articleUrl    String?
+  videoUrl      String?
+  tufUrl        String?
+  leetcodeUrl   String?
+  leetcodeSlug  String?
+  otherUrl      String?          // GFG / CF / anything else for extras
+  topicTags     String           @default("[]") // JSON string[]
+  patternTags   String           @default("[]") // JSON string[]
+  createdAt     DateTime         @default(now())
+  progress      ProblemProgress?
+  revisions     RevisionAttempt[]
+  notes         Note[]           @relation("NoteProblems")
+  planItems     PlanItem[]
+
+  @@index([leetcodeSlug])
+  @@index([stepId, order])
+}
+
+model ProblemProgress {
+  problemId     Int       @id
+  problem       Problem   @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  status        String    @default("NOT_STARTED") // NOT_STARTED | SOLVED | REVISED | MASTERED
+  selfRating    String?   // EASY | STRUGGLED | NEEDED_SOLUTION
+  timeTakenMin  Int?
+  solvedAt      DateTime?
+  solvedVia     String?   // MANUAL | LEETCODE_SYNC | CODEFORCES_SYNC
+  attempts      Int       @default(0)
+  hintsUsed     Int       @default(0)
+  revisionCount Int       @default(0)
+  lastRevisedAt DateTime?
+  srStage       Int       @default(0)  // spaced-repetition stage index
+  nextReviewAt  DateTime?
+  updatedAt     DateTime  @updatedAt
+
+  @@index([nextReviewAt])
+}
+
+model RevisionAttempt {
+  id              Int      @id @default(autoincrement())
+  problemId       Int
+  problem         Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  at              DateTime @default(now())
+  result          String   // RECALLED | PARTIAL | FORGOT
+  approachText    String?  // written from memory before coding
+  approachSeconds Int?
+  codeSeconds     Int?
+}
+
+// ───────────────────────── Notebook (Phase 4) ─────────────────────────
+
+model Note {
+  id        Int         @id @default(autoincrement())
+  title     String
+  topic     String
+  bodyMd    String      @default("")
+  tags      String      @default("[]") // JSON string[]
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  lastReviewedAt DateTime?  // revise mode: last time I re-read it
+  reviewCount    Int        @default(0)
+  images    NoteImage[]
+  problems  Problem[]   @relation("NoteProblems")
+
+  @@index([topic])
+}
+
+model NoteImage {
+  id         Int      @id @default(autoincrement())
+  noteId     Int
+  note       Note     @relation(fields: [noteId], references: [id], onDelete: Cascade)
+  storageKey String   // opaque key for the storage driver (local fs now, cloud later)
+  mimeType   String
+  caption    String?
+  createdAt  DateTime @default(now())
+}
+
+// ───────────────────────── Resources ─────────────────────────
+
+model Resource {
+  id            Int       @id @default(autoincrement())
+  title         String
+  url           String    @unique
+  topic         String    // DSA | OS | DBMS | CN | OOPS | SQL | LLD | AMAZON | CP | RESUME ...
+  kind          String    // SHEET | ARTICLE | PDF | VIDEO | PRACTICE | COURSE | DOCS
+  description   String?
+  tags          String    @default("[]")
+  origin        String    @default("SEED") // SEED | USER | MENTOR
+  approved      Boolean   @default(true)   // mentor proposals start false
+  linkStatus    String    @default("UNCHECKED") // UNCHECKED | OK | DEAD | FLAGGED
+  httpStatus    Int?
+  checkNote     String?
+  lastCheckedAt DateTime?
+  createdAt     DateTime  @default(now())
+  planItems     PlanItem[]
+}
+
+// ───────────────────────── Roadmap, check-ins, plans (Phase 3) ─────────────────────────
+
+model Roadmap {
+  id          Int           @id @default(autoincrement())
+  version     Int           @unique
+  active      Boolean       @default(true)
+  reason      String        // "initial" | "weekly re-plan" | ...
+  diffJson    String?       // what moved / was cut, and why
+  summaryJson String?       // feasibility: required vs available pace, honest message
+  startDate   DateTime      @default(now())
+  createdAt   DateTime      @default(now())
+  items       RoadmapItem[]
+}
+
+model RoadmapItem {
+  id          Int     @id @default(autoincrement())
+  roadmapId   Int
+  roadmap     Roadmap @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  weekIndex   Int     // 0-based from roadmap start
+  weekStart   DateTime
+  track       String  // DSA | CS | LLD | PROJECT | AMAZON | CONTEST | MOCK | OTHER
+  topic       String
+  target      String  // e.g. "12 problems", "finish OS processes"
+  targetCount Int?
+  notes       String?
+}
+
+model CheckIn {
+  id               Int        @id @default(autoincrement())
+  date             DateTime   @unique // local date at 00:00 IST
+  didYesterday     String?
+  syncedActivity   String     @default("[]") // JSON: prefilled LC/CF activity
+  hoursAvailable   Float
+  energy           String     // LOW | OK | HIGH
+  blockers         String?
+  createdAt        DateTime   @default(now())
+  plan             DailyPlan?
+}
+
+model DailyPlan {
+  id          Int        @id @default(autoincrement())
+  date        DateTime   @unique
+  checkInId   Int?       @unique
+  checkIn     CheckIn?   @relation(fields: [checkInId], references: [id])
+  mode        String     @default("NORMAL") // NORMAL | BAD_DAY | CONTEST
+  summary     String?
+  explanation String?    // LLM's "why this plan"
+  createdAt   DateTime   @default(now())
+  items       PlanItem[]
+}
+
+model PlanItem {
+  id            Int        @id @default(autoincrement())
+  planId        Int
+  plan          DailyPlan  @relation(fields: [planId], references: [id], onDelete: Cascade)
+  order         Int
+  kind          String     // DSA_NEW | DSA_REVISION | UPSOLVE | CS | LLD | PROJECT | CONTEST | TEST | MOCK | OTHER
+  title         String
+  url           String?
+  minutes       Int
+  status        String     @default("TODO") // TODO | DONE | SKIPPED | CARRIED
+  completedAt   DateTime?
+  problemId     Int?
+  problem       Problem?   @relation(fields: [problemId], references: [id])
+  milestoneId   Int?
+  milestone     Milestone? @relation(fields: [milestoneId], references: [id])
+  resourceId    Int?
+  resource      Resource?  @relation(fields: [resourceId], references: [id])
+  carriedFromId Int?
+  carryCount    Int        @default(0) // how many days this item has been carried
+  detail        String?    // one-line "what exactly to do"
+  section       String     @default("MAIN") // MAIN | MVD (minimum viable day core)
+  upsolveId     Int?
+  contestId     Int?
+  taskId        Int?       // MilestoneTask
+  topic         String?    // CS subject / A2Z step, for roadmap accounting
+  focusMin      Int        @default(0) // minutes logged in focus mode (Phase 7)
+}
+
+/// BarberBook dev tasks: each milestone broken into plan-sized chunks.
+model MilestoneTask {
+  id          Int       @id @default(autoincrement())
+  milestoneId Int
+  milestone   Milestone @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
+  key         String
+  order       Int
+  title       String
+  estMinutes  Int
+  done        Boolean   @default(false)
+  doneAt      DateTime?
+
+  @@unique([milestoneId, key])
+}
+
+/// First-run baseline: timed problems across core patterns + a CS-fundamentals quiz.
+model Diagnostic {
+  id            Int       @id @default(autoincrement())
+  startedAt     DateTime  @default(now())
+  minutes       Int
+  problemsJson  String    // [{problemId, pattern}]
+  resultsJson   String?   // [{problemId, pattern, result: SOLVED|PARTIAL|NOT_SOLVED, minutes}]
+  quizJson      String?   // [{id, answer}]
+  quizScore     Float?
+  baselineJson  String?   // {patterns: {name: STRONG|OK|WEAK}, cs: {OOPS: 0.67, ...}}
+  finishedAt    DateTime?
+}
+
+// ───────────────────────── Contests & sync (Phase 2) ─────────────────────────
+
+model Contest {
+  id           Int       @id @default(autoincrement())
+  platform     String    // LEETCODE | CODEFORCES
+  externalId   String
+  name         String
+  kind         String?   // WEEKLY | BIWEEKLY | DIV2 | DIV3 | DIV4 | OTHER
+  startTime    DateTime
+  durationSec  Int
+  url          String
+  registerUrl  String?
+  registered   Boolean   @default(false)
+  participated Boolean   @default(false)
+  virtual      Boolean   @default(false)
+  rank         Int?
+  ratingBefore Int?
+  ratingAfter  Int?
+  solved       Int?
+  totalProblems Int?
+  analysisJson String?
+  reviewMd     String?
+  analyzedAt   DateTime?
+  upsolves     Upsolve[]
+
+  @@unique([platform, externalId])
+  @@index([startTime])
+}
+
+model Submission {
+  id           Int      @id @default(autoincrement())
+  platform     String   // LEETCODE | CODEFORCES
+  externalId   String
+  problemSlug  String   // LC titleSlug or CF "1234A"
+  title        String
+  verdict      String   // AC | WA | TLE | ...
+  language     String?
+  submittedAt  DateTime
+  contestId    String?
+
+  @@unique([platform, externalId])
+  @@index([submittedAt])
+}
+
+model SyncLog {
+  id         Int       @id @default(autoincrement())
+  source     String    // LEETCODE | CODEFORCES | LINKCHECK | A2Z
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+  ok         Boolean   @default(false)
+  message    String?
+  dataJson   String?   // snapshot: solved counts, tag stats, rating...
+}
+
+// ───────────────────────── Phase 2 additions ─────────────────────────
+
+/// Cached LeetCode problem metadata (title, difficulty, topic tags).
+model LcQuestion {
+  slug       String   @id
+  frontendId String?
+  title      String
+  difficulty String?
+  tags       String   @default("[]") // JSON string[]
+  isPaidOnly Boolean  @default(false)
+  fetchedAt  DateTime @default(now())
+}
+
+/// Submissions per day per platform (LeetCode's calendar + CF submissions).
+model ActivityDay {
+  date        String  // YYYY-MM-DD (IST)
+  platform    String  // LEETCODE | CODEFORCES
+  submissions Int
+
+  @@id([date, platform])
+}
+
+/// Contest problems I didn't solve, queued for the next day's plan.
+model Upsolve {
+  id           Int       @id @default(autoincrement())
+  contestId    Int
+  contest      Contest   @relation(fields: [contestId], references: [id], onDelete: Cascade)
+  problemKey   String    // LC slug or CF "2300C"
+  title        String
+  url          String
+  editorialUrl String?
+  topics       String    @default("[]")
+  difficulty   String?
+  scheduledFor DateTime
+  status       String    @default("TODO") // TODO | DONE | SKIPPED
+  doneAt       DateTime?
+
+  @@unique([contestId, problemKey])
+}
+
+/// End-of-step timed test on unseen problems from that A2Z step.
+model StepTest {
+  id          Int       @id @default(autoincrement())
+  kind        String    @default("STEP") // STEP | MIXED (every 2 weeks, all topics so far, weighted to weak)
+  stepId      Int?
+  step        SheetStep? @relation(fields: [stepId], references: [id], onDelete: Cascade)
+  problemIds  String    // JSON number[]
+  minutes     Int
+  startedAt   DateTime  @default(now())
+  finishedAt  DateTime?
+  resultsJson String?   // [{problemId, solved, minutes}]
+  score       Float?
+}
+
+/// Every AI analysis the app generates (contest reviews, dashboard takes, later daily/weekly reviews).
+model AiReview {
+  id         Int      @id @default(autoincrement())
+  kind       String   // CONTEST | DASHBOARD | DAILY | WEEKLY
+  refId      String?
+  model      String
+  inputJson  String
+  outputJson String
+  createdAt  DateTime @default(now())
+
+  @@index([kind, createdAt])
+}
+
+// ───────────────────────── Phase 5: mentor, quizzes, OA simulations ─────────────────────────
+
+model ChatThread {
+  id        Int           @id @default(autoincrement())
+  title     String        @default("New chat")
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  messages  ChatMessage[]
+}
+
+model ChatMessage {
+  id            Int        @id @default(autoincrement())
+  threadId      Int
+  thread        ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  role          String     // USER | ASSISTANT
+  text          String     // what is shown (for USER: the question only, without the attached data)
+  /// Exact provider payload replayed on later turns, unchanged (Claude needs an append-only history).
+  apiJson       String?
+  provider      String?    // claude | gemini (ASSISTANT)
+  model         String?
+  citationsJson String?    // [{url, title}]
+  createdAt     DateTime   @default(now())
+
+  @@index([threadId, id])
+}
+
+/// One quiz question. Wrong answers go into spaced repetition (3 → 7 → 21 days).
+model QuizItem {
+  id           Int       @id @default(autoincrement())
+  subject      String    // OOPS | DBMS | SQL | OS | CN | LLD | BARBERBOOK
+  kind         String    // MCQ | SHORT
+  question     String
+  optionsJson  String?   // MCQ: string[]
+  answer       String    // MCQ: correct index as string; SHORT: model answer
+  explanation  String
+  source       String    @default("AI") // AI | DIAGNOSTIC | MILESTONE
+  milestoneId  Int?
+  createdAt    DateTime  @default(now())
+  timesAsked   Int       @default(0)
+  timesWrong   Int       @default(0)
+  lastResult   String?   // RIGHT | PARTIAL | WRONG
+  srStage      Int       @default(0)
+  nextReviewAt DateTime?
+
+  @@index([subject])
+  @@index([nextReviewAt])
+}
+
+model QuizAttempt {
+  id          Int       @id @default(autoincrement())
+  subject     String    // a subject, or REVIEW for due questions
+  itemIds     String    // JSON number[]
+  answersJson String?   // {itemId: answer}
+  gradingJson String?   // [{itemId, result, feedback}]
+  score       Float?
+  startedAt   DateTime  @default(now())
+  finishedAt  DateTime?
+}
+
+model OaSim {
+  id           Int       @id @default(autoincrement())
+  kind         String    // AMAZON | FINTECH
+  minutes      Int
+  problemIds   String    // JSON number[]
+  sectionsJson String    // non-DSA sections: work-style / CS MCQ / aptitude questions
+  answersJson  String?
+  resultsJson  String?   // {problems: [{problemId, result, minutes}], sections: {...}}
+  score        Float?
+  startedAt    DateTime  @default(now())
+  finishedAt   DateTime?
+}
+
+// ───────────────────────── Phase 6: mock interviews, placement process ─────────────────────────
+
+model MockInterview {
+  id            Int             @id @default(autoincrement())
+  kind          String          // DSA | CS | PROJECT | BEHAVIORAL | LLD | HR
+  mode          String          @default("AI") // AI | HUMAN (logged mock with a friend/senior/Pramp)
+  companyId     Int?
+  company       TargetCompany?  @relation(fields: [companyId], references: [id], onDelete: SetNull)
+  setupJson     String          // what the interviewer was given (problem, question pool, stories…)
+  minutes       Int
+  status        String          @default("ACTIVE") // ACTIVE | DONE | ABANDONED
+  startedAt     DateTime        @default(now())
+  finishedAt    DateTime?
+  model         String?
+  scorecardJson String?
+  overall       Float?          // 0..1
+  interviewer   String?         // HUMAN: who
+  notes         String?
+  messages      MockMessage[]
+  followUps     FollowUp[]
+
+  @@index([startedAt])
+}
+
+model MockMessage {
+  id        Int           @id @default(autoincrement())
+  mockId    Int
+  mock      MockInterview @relation(fields: [mockId], references: [id], onDelete: Cascade)
+  role      String        // USER | ASSISTANT
+  text      String
+  apiJson   String?       // exact payload, replayed unchanged
+  hidden    Boolean       @default(false) // e.g. the "candidate joined" kick-off
+  provider  String?
+  createdAt DateTime      @default(now())
+
+  @@index([mockId, id])
+}
+
+/// A concrete task from a mock's scorecard; the daily planner schedules open ones.
+model FollowUp {
+  id        Int            @id @default(autoincrement())
+  mockId    Int?
+  mock      MockInterview? @relation(fields: [mockId], references: [id], onDelete: Cascade)
+  title     String
+  detail    String?
+  minutes   Int            @default(45)
+  status    String         @default("OPEN") // OPEN | DONE
+  createdAt DateTime       @default(now())
+  doneAt    DateTime?
+}
+
+model StarStory {
+  id         Int       @id @default(autoincrement())
+  title      String
+  situation  String    @default("")
+  task       String    @default("")
+  action     String    @default("")
+  result     String    @default("")
+  principles String    @default("[]") // Amazon Leadership Principle keys
+  updatedAt  DateTime  @updatedAt
+  createdAt  DateTime  @default(now())
+}
+
+model HrAnswer {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique // question key from the built-in list, or custom-<n>
+  question  String
+  answer    String   @default("")
+  updatedAt DateTime @updatedAt
+}
+
+model ResumeVersion {
+  id          Int       @id @default(autoincrement())
+  text        String
+  createdAt   DateTime  @default(now())
+  checkJson   String    // deterministic check against milestones
+  reviewJson  String?   // AI review
+  reviewModel String?
+}
