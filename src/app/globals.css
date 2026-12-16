@@ -275,3 +275,54 @@ main > * > *:nth-child(n + 5) { animation-delay: 0.2s; }
 .btn-accent { box-shadow: 0 6px 18px -8px color-mix(in srgb, var(--accent) 70%, transparent); }
 main section.rounded-xl { transition: border-color 0.25s, box-shadow 0.25s; }
 main section.rounded-xl:hover { border-color: color-mix(in srgb, var(--line) 55%, var(--muted)); box-shadow: 0 8px 28px -16px rgb(0 0 0 / 0.35); }
+
+/* ───────── Doodle world: the fun side ───────── */
+:root, [data-theme="dark"] { --d1: #ff8fab; --d2: #6fe0c0; --d3: #ffd166; --d4: #b8a2ff; --d5: #7cc6ff; --doodle-o: 0.42; }
+[data-theme="paper"] { --d1: #e0587a; --d2: #1fa383; --d3: #e0a400; --d4: #7a5cff; --d5: #2389d6; --doodle-o: 0.5; }
+
+/* Backgrounds live on <html> so the doodle layer can sit between them and the content. */
+html {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(900px 520px at 8% -8%, color-mix(in srgb, var(--d4) 16%, transparent), transparent 70%),
+    radial-gradient(800px 500px at 100% 20%, color-mix(in srgb, var(--d1) 12%, transparent), transparent 70%),
+    radial-gradient(900px 600px at 30% 110%, color-mix(in srgb, var(--d2) 12%, transparent), transparent 70%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+body { background: transparent !important; }
+
+@keyframes doodle-float {
+  0%, 100% { transform: translate(0, 0) rotate(var(--r)); }
+  50% { transform: translate(0, -8px) rotate(calc(var(--r) + 4deg)); }
+}
+.doodle { position: absolute; opacity: var(--doodle-o); animation: doodle-float ease-in-out infinite; filter: drop-shadow(0 0 6px color-mix(in srgb, currentColor 25%, transparent)); }
+.doodle-word { font-family: var(--font-hand), cursive; font-size: 1.6rem; font-weight: 700; white-space: nowrap; }
+@media (max-width: 639px) {
+  .doodle-wide { display: none; }
+  .doodles { --doodle-o: 0.3; }
+}
+
+/* Headings get a hand-drawn squiggle underline in a doodle colour. */
+main h1::after {
+  content: ""; display: block; width: 92px; height: 12px; margin-top: 6px; background: var(--d1);
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 12'><path d='M2 7c8-6 14 6 22 0s14 6 22 0 14 6 22 0 14 6 22 0' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'/></svg>") no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 12'><path d='M2 7c8-6 14 6 22 0s14 6 22 0 14 6 22 0 14 6 22 0' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'/></svg>") no-repeat;
+}
+.calm-sky h1::after, .fixed h1::after { display: none; }
+
+/* Duck buddy */
+@keyframes waddle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+@keyframes squish { 0% { transform: scale(1, 1); } 35% { transform: scale(1.15, 0.85); } 70% { transform: scale(0.95, 1.05); } 100% { transform: scale(1, 1); } }
+.duck-btn { animation: squish 0.35s ease-out; filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.35)); transition: transform 0.2s; }
+.duck-btn:hover { animation: waddle 0.6s ease-in-out infinite; }
+@keyframes bubble-in { from { opacity: 0; transform: translateY(6px) scale(0.96); } to { opacity: 1; transform: none; } }
+.duck-bubble { animation: bubble-in 0.2s ease-out; }
+/* Keep reading comfortable: doodles are loud in the margins, faint behind the text column. */
+@media (min-width: 1024px) {
+  .doodles {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(50% - 470px), rgb(0 0 0 / 0.3) calc(50% - 400px), rgb(0 0 0 / 0.3) calc(50% + 400px), #000 calc(50% + 470px));
+    mask-image: linear-gradient(to right, #000 calc(50% - 470px), rgb(0 0 0 / 0.3) calc(50% - 400px), rgb(0 0 0 / 0.3) calc(50% + 400px), #000 calc(50% + 470px));
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) { .doodles { --doodle-o: 0.28; } }

@@ -2,7 +2,7 @@
 
 A personal app that plans each day, tracks DSA on Striver's A2Z sheet, runs revision,
 tests and mock interviews, and acts like an honest senior who has seen placements.
-Built for one person (single user, no sign-up).
+Built for one person (single user, no sign-up), to run on your own laptop.
 
 **What's in it:** Today (check-in → time-boxed plan), focus mode, DSA sheet, revision sprints,
 tests and OA simulations, mock interviews, notebook, contests, progress and readiness, roadmap,
@@ -10,7 +10,14 @@ placement tracker, BarberBook (resume project), resources, and Maayu (the AI men
 
 ## Run it on your laptop
 
-Requires Node 20+.
+Requires Node 20+. **Everyday use: double-click `Start Maayu.cmd`.** It builds when the code changed, applies database
+migrations, opens http://localhost:3000 and keeps running until you close its window. Maayu listens on
+127.0.0.1 only, so nobody else on your Wi‑Fi can reach it.
+
+* **Start with Windows (optional):** press Win+R, type `shell:startup`, and put a shortcut to `Start Maayu.cmd` in that folder.
+* **As a Chrome app:** open http://localhost:3000 in Chrome → ⋮ → Cast, save and share → **Install page as app**. It gets its own window and taskbar icon.
+
+First-time setup by hand (the start script does the same):
 
 ```bash
 npm install                   # also generates the Prisma client
@@ -23,10 +30,38 @@ npm run dev                   # http://localhost:3000
 Then: **Profile** (hours per day, CGPA, handles) → **Sync now** on Today → take the **diagnostic**
 once → check in on Today every morning.
 
+## Sign in with Google (only your account)
+
+Set `ALLOWED_EMAIL` plus a Google OAuth client, and every page asks you to sign in with that Google account
+(once per device, remembered 30 days). Any other Google account is turned away. Maayu asks Google only for your
+email address: no Gmail, Drive or contacts access.
+
+1. Go to console.cloud.google.com → create a project (any name, e.g. "Maayu").
+2. **APIs & Services → OAuth consent screen:** User type **External**, app name "Maayu", your email as support and developer contact. Under **Test users** add your Gmail. Leave it in "Testing"; that's fine for one person.
+3. **Credentials → Create credentials → OAuth client ID →** type **Web application**. Under **Authorized redirect URIs** add
+   `http://localhost:3000/api/auth/google/callback` (and, if you use Tailscale below, `https://<your-machine>.<tailnet>.ts.net/api/auth/google/callback`).
+4. Copy the **Client ID** and **Client secret** into `.env` yourself (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`). Never paste them into a chat.
+5. Restart Maayu and open http://localhost:3000 (use `localhost`, not `127.0.0.1`: Google matches the address exactly).
+
+`APP_PASSWORD` still works as well, or instead. With neither set, Maayu is open to whoever can reach it (only this laptop, by default).
+
+## Backups (your data never lives in one place)
+
+Everything you do is in `prisma/dev.db` (and notebook pictures in `uploads/`). While Maayu runs it makes **one backup a day**
+(a consistent SQLite snapshot plus the pictures) and keeps the last 14 days. By default they go to `backups/`; set
+`BACKUP_DIR` to a **Google Drive for desktop** or OneDrive folder and they're also in the cloud:
+
+```
+BACKUP_DIR="G:/My Drive/Maayu backups"
+```
+
+`npm run backup` makes one right now. **To restore:** stop Maayu, copy `maayu-YYYY-MM-DD/senior.db` over `prisma/dev.db`
+(and its `uploads/` folder over `uploads/`), start again.
+
 ## On your phone
 
-* **Same Wi‑Fi as the laptop:** open `http://<your-laptop's-LAN-IP>:3000` (Next prints it as "Network" when `npm run dev` starts).
-* **Anywhere:** deploy it (below) and open the Railway URL.
+* **Tailscale (recommended, free for personal use):** install Tailscale on the laptop and the phone, sign in to both with the same account, then on the laptop run `tailscale serve --bg 3000`. Open the `https://<your-machine>.<tailnet>.ts.net` address it prints. Only devices in your tailnet can reach it; add that address as a redirect URI for Google sign-in (step 3 above) and set `APP_URL` to it.
+* **Anywhere without the laptop on:** deploy it (below) and open the Railway URL.
 * **Add to Home Screen** (Safari: Share → Add to Home Screen; Chrome: ⋮ → Add to Home screen). It opens full screen with its own icon, like an app.
 
 On a phone the top bar shows the current page; tap it for every page. Every screen fits 375 px wide.
@@ -36,6 +71,12 @@ On a phone the top bar shows the current page; tap it for every page. Every scre
 Soft warm dark by default, a light **paper** theme (☀ / ☾ in the top bar, remembered per device),
 one muted sage accent, serif headings, comfortable line length. Ticking an item gives a small check animation;
 there are no points, badges or confetti. Animations are switched off if your system asks for reduced motion.
+
+## Doodles and the duck
+
+Behind every page is a hand-drawn margin: rubber duck, chai, rocket, ramen, a binary tree, a bug getting crossed out,
+scribbles like "LGTM!" and "O(log n)". They float a little, stay faint behind the text column, and thin out on phones.
+The rubber duck in the corner is your debugging buddy: tap it for a line. The Quiet room stays calm.
 
 ## Posters and the Quiet room
 
@@ -87,7 +128,8 @@ Railway bills by usage. A small always-on app like this usually fits its entry p
 * Keys and handles live only in `.env` (or Railway variables). Never commit `.env` or paste keys into chats.
 * No auto-registration for contests: that would need your login cookies. Register buttons link to the official pages.
 * `LEETCODE_SESSION` is optional, read-only, and only for backfilling old solves locally. Don't set it on a deployed copy.
-* With `APP_PASSWORD` set, `src/proxy.ts` checks a signed, httpOnly cookie on every page, API route and server action. Only `/login`, the icons, and `/api/cron/sync` (which checks `CRON_SECRET`) are open. Wrong passwords are slowed down; changing the password signs every device out.
+* Google sign-in uses the authorization-code flow with PKCE and a one-time state cookie. The ID token comes straight from Google's token endpoint over TLS; Maayu checks the issuer, audience, expiry, `email_verified` and that the email is in `ALLOWED_EMAIL`.
+* With `APP_PASSWORD` or Google sign-in set, `src/proxy.ts` checks a signed, httpOnly cookie on every page, API route and server action. Only `/login`, the icons, and `/api/cron/sync` (which checks `CRON_SECRET`) are open. Wrong passwords are slowed down; changing the password signs every device out.
 * Uploaded pictures: type checked from the file bytes, 8 MB max, served only by keys the app generated.
 
 ## Scripts
@@ -100,6 +142,7 @@ Railway bills by usage. A small always-on app like this usually fits its entry p
 | `npm run build` / `npm start` | Production build / server. |
 | `npm run start:prod` | What Railway runs: `prisma migrate deploy`, seed, `next start`. |
 | `npm run db:seed` | Safe to re-run. Creates the profile only if missing and never touches your progress. |
+| `npm run backup` | Makes today's backup now (see "Backups"). |
 | `npm run sync` | Syncs LeetCode + Codeforces, auto-marks A2Z problems you solved, imports contests, analyzes finished ones. Same as **Sync now**. |
 | `npm run reanalyze` | Re-runs the deterministic analysis on every contest you took part in (no AI). |
 | `npm run a2z:fetch` | Fetches the **live** A2Z sheet, rewrites `data/a2z-sheet.json`, prints problems per step. Add `-- --check` to only compare. |

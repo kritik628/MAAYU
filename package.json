@@ -16,7 +16,8 @@
     "sync": "tsx --env-file=.env scripts/sync.ts",
     "reanalyze": "tsx --env-file=.env scripts/reanalyze.ts",
     "postinstall": "prisma generate",
-    "start:prod": "prisma migrate deploy && tsx prisma/seed.ts && next start -H 0.0.0.0"
+    "start:prod": "prisma migrate deploy && tsx prisma/seed.ts && next start -H 0.0.0.0",
+    "backup": "tsx --env-file=.env scripts/backup.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",

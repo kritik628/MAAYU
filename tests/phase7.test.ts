@@ -144,3 +144,56 @@ describe("breathing guide", () => {
     expect(breathAt(box, 13).scale).toBeCloseTo(0.55);
   });
 });
+
+describe("Google sign-in", () => {
+  const base = { iss: "https://accounts.google.com", aud: "client-1", exp: 2_000_000_000, email: "Me@Gmail.com", email_verified: true };
+  const opts = { clientId: "client-1", allowed: ["me@gmail.com"], nowSec: 1_900_000_000 };
+
+  it("lets in only the allowed, verified email (any letter case)", async () => {
+    const { checkClaims } = await import("@/lib/google-auth");
+    expect(checkClaims(base, opts)).toEqual({ ok: true, email: "me@gmail.com" });
+    expect(checkClaims({ ...base, email: "someone@gmail.com" }, opts)).toEqual({ ok: false, reason: "not-allowed" });
+    expect(checkClaims({ ...base, email_verified: false }, opts)).toEqual({ ok: false, reason: "unverified" });
+  });
+
+  it("rejects tokens for another app, from another issuer, or expired", async () => {
+    const { checkClaims } = await import("@/lib/google-auth");
+    expect(checkClaims({ ...base, aud: "other" }, opts).ok).toBe(false);
+    expect(checkClaims({ ...base, iss: "https://evil.example" }, opts).ok).toBe(false);
+    expect(checkClaims({ ...base, exp: 1_800_000_000 }, opts).ok).toBe(false);
+    expect(checkClaims(null, opts).ok).toBe(false);
+  });
+
+  it("builds a PKCE request that asks only for identity", async () => {
+    const { newFlow, authorizeUrl, decodeIdToken } = await import("@/lib/google-auth");
+    const f = newFlow();
+    expect(f.challenge).not.toBe(f.verifier);
+    const u = new URL(authorizeUrl({ clientId: "c", redirectUri: "http://localhost:3000/api/auth/google/callback", state: f.state, challenge: f.challenge }));
+    expect(u.searchParams.get("scope")).toBe("openid email");
+    expect(u.searchParams.get("code_challenge_method")).toBe("S256");
+    const tok = ["x", Buffer.from(JSON.stringify({ email: "a@b.c" })).toString("base64url"), "sig"].join(".");
+    expect(decodeIdToken(tok)?.email).toBe("a@b.c");
+    expect(decodeIdToken("garbage")).toBeNull();
+  });
+
+  it("turns the lock on when Google is configured, even without a password", async () => {
+    const keep = { ...process.env };
+    delete process.env.APP_PASSWORD;
+    Object.assign(process.env, { GOOGLE_CLIENT_ID: "c", GOOGLE_CLIENT_SECRET: "s", ALLOWED_EMAIL: "me@gmail.com", AUTH_SECRET: "x" });
+    const a = await import("@/lib/auth");
+    expect(a.authEnabled()).toBe(true);
+    expect(a.passwordEnabled()).toBe(false);
+    expect(a.validSession(undefined)).toBe(false);
+    expect(a.validSession(a.sessionToken())).toBe(true);
+    process.env = keep;
+  });
+});
+
+describe("backups", () => {
+  it("keeps the newest 14 and never touches other folders", async () => {
+    const { toPrune } = await import("@/lib/backup");
+    const days = Array.from({ length: 16 }, (_, i) => `maayu-2026-12-${String(i + 1).padStart(2, "0")}`);
+    expect(toPrune([...days, "my-notes", "maayu-final"])).toEqual(["maayu-2026-12-01", "maayu-2026-12-02"]);
+    expect(toPrune(days.slice(0, 3))).toEqual([]);
+  });
+});
