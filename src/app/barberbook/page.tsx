@@ -5,7 +5,7 @@ import { daysUntil, nowMs } from "@/lib/time";
 import { ensureMilestoneTasks } from "@/lib/planner/service";
 import { AddTask, TaskRow, VerifyForm } from "./ui";
 
-export const metadata = { title: "BarberBook · Maayu" };
+export const metadata = { title: "BarberBook · Jaanu" };
 
 const STATUS_STYLE: Record<string, string> = {
   NOT_STARTED: "text-faint",

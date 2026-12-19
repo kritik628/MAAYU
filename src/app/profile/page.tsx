@@ -7,7 +7,7 @@ import { daysUntil } from "@/lib/time";
 import { authEnabled } from "@/lib/auth";
 import { logout } from "../login/actions";
 
-export const metadata = { title: "Profile · Maayu" };
+export const metadata = { title: "Profile · Jaanu" };
 
 const day = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(d);
 

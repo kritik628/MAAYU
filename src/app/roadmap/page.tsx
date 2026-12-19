@@ -7,7 +7,7 @@ import type { RoadmapDiff, RoadmapSummary } from "@/lib/planner/roadmap";
 import { nowMs } from "@/lib/time";
 import { ReplanButton, StepModeSelect } from "./ui";
 
-export const metadata = { title: "Roadmap · Maayu" };
+export const metadata = { title: "Roadmap · Jaanu" };
 
 const TRACK_LABEL: Record<string, string> = {
   REVISION: "Revision",

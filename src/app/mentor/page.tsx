@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { aiEnabled, aiModel } from "@/lib/ai/senior";
 import { Chat, DeleteThread, type Msg } from "./chat";
 
-export const metadata = { title: "Maayu · Mentor" };
+export const metadata = { title: "Jaanu · Mentor" };
 type SP = Promise<{ t?: string; q?: string }>;
 
 const fmt = (d: Date) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" }).format(d);
@@ -38,7 +38,7 @@ async function Content({ searchParams }: { searchParams: SP }) {
   return (
     <div className="space-y-4">
       <header className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h1 className="font-serif text-2xl">Maayu</h1>
+        <h1 className="font-serif text-2xl">Jaanu</h1>
         <span className="text-xs text-faint">{on ? aiModel() : "offline"} · web search on</span>
         <span className="flex-1" />
         {thread && <DeleteThread id={thread.id} />}

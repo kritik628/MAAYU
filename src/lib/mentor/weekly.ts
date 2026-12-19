@@ -4,7 +4,7 @@ import { lastAiModel, weeklyReview } from "@/lib/ai/senior";
 import { mentorContext } from "./context";
 
 /**
- * Sunday review: re-plan the roadmap first (deterministic, with a diff), then have Maayu
+ * Sunday review: re-plan the roadmap first (deterministic, with a diff), then have Jaanu
  * review the week on top of it. Stored as AiReview kind WEEKLY, one per week (refId = Monday).
  */
 export async function runWeeklyReview(db: PrismaClient, now = new Date()) {

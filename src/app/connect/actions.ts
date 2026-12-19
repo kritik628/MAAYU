@@ -34,7 +34,7 @@ export async function connectGemini(_: ConnectState, form: FormData): Promise<Co
     return { ok: false, message: geminiErrorMessage(e) };
   }
   await writeEnv({ GEMINI_API_KEY: key, AI_PROVIDER: "gemini" });
-  return { ok: true, message: "Connected. Maayu now thinks with Gemini: chat, mocks, reviews and analysis." };
+  return { ok: true, message: "Connected. Jaanu now thinks with Gemini: chat, mocks, reviews and analysis." };
 }
 
 export async function disconnectGemini(): Promise<void> {

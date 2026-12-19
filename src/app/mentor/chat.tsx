@@ -92,7 +92,7 @@ export function Chat({ threadId, initial, aiOn, prefill }: { threadId: number | 
         {msgs.length === 0 && (
           <div className="space-y-3 rounded-xl border border-line bg-surface p-4 text-sm">
             <p className="text-muted">
-              Maayu sees your real data (progress, roadmap, last 7 days, BarberBook, tests, notebook) and searches the web for anything current. Ask in Hinglish. For problems you get hints
+              Jaanu sees your real data (progress, roadmap, last 7 days, BarberBook, tests, notebook) and searches the web for anything current. Ask in Hinglish. For problems you get hints
               first, not the solution.
             </p>
             <div className="flex flex-wrap gap-2">
@@ -105,7 +105,7 @@ export function Chat({ threadId, initial, aiOn, prefill }: { threadId: number | 
           </div>
         )}
         {msgs.map((m) => (m.role === "USER" ? <UserBubble key={m.id} text={m.text} /> : <SeniorMsg key={m.id} m={m} />))}
-        {status && <p className="animate-pulse text-xs text-faint">Maayu is {status}</p>}
+        {status && <p className="animate-pulse text-xs text-faint">Jaanu is {status}</p>}
         <div ref={endRef} />
       </div>
 
@@ -117,7 +117,7 @@ export function Chat({ threadId, initial, aiOn, prefill }: { threadId: number | 
         }}
       >
         {error && <p className="mb-2 text-sm text-bad">{error}</p>}
-        {!aiOn && <p className="mb-2 text-sm text-warn">Maayu is offline: <Link href="/connect" className="underline">connect Gemini</Link> to start chatting.</p>}
+        {!aiOn && <p className="mb-2 text-sm text-warn">Jaanu is offline: <Link href="/connect" className="underline">connect Gemini</Link> to start chatting.</p>}
         <div className="flex items-end gap-2">
           <textarea
             value={input}
@@ -155,7 +155,7 @@ function SeniorMsg({ m }: { m: Msg }) {
   if (!m.text) return null;
   return (
     <div className="space-y-2">
-      <div className="text-xs text-faint">Maayu{m.model ? ` · ${m.model}` : ""}</div>
+      <div className="text-xs text-faint">Jaanu{m.model ? ` · ${m.model}` : ""}</div>
       <Markdown>{m.text}</Markdown>
       {m.citations.length > 0 && (
         <div className="space-y-1">

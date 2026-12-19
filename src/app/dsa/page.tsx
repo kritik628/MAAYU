@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { getSheet } from "@/lib/dsa/queries";
 import { SheetView } from "./SheetView";
 
-export const metadata = { title: "DSA · Maayu" };
+export const metadata = { title: "DSA · Jaanu" };
 
 export default function DsaPage() {
   return (

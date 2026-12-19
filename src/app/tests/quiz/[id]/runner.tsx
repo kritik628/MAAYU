@@ -133,7 +133,7 @@ export function QuizRunner({ attemptId, title, items, aiGrades, done: initial }:
         <div className="flex gap-4 text-sm">
           <Link href="/tests" className="text-accent hover:underline">Back to tests</Link>
           <Link href={`/mentor?q=${encodeURIComponent(`Mera ${title} ka result: ${Math.round(done.score * 100)}%. Galat wale: ${done.graded.filter((g) => g.result !== "RIGHT").map((g) => items.find((i) => i.id === g.itemId)?.question).join(" | ")}. Inke concepts samjhao, short mein.`.slice(0, 1000))}`} className="text-muted hover:text-ink">
-            Discuss mistakes with Maayu →
+            Discuss mistakes with Jaanu →
           </Link>
         </div>
       )}

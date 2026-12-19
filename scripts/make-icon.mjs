@@ -1,4 +1,4 @@
-// Builds public/maayu.ico (for the desktop shortcut) from src/app/icon.svg. PNG-in-ICO, several sizes.
+// Builds public/jaanu.ico (for the desktop shortcut) from src/app/icon.svg. PNG-in-ICO, several sizes.
 import sharp from "sharp";
 import { readFileSync, writeFileSync } from "node:fs";
 const svg = readFileSync("src/app/icon.svg");
@@ -14,5 +14,5 @@ sizes.forEach((s, i) => {
   head.writeUInt32LE(pngs[i].length, e + 8); head.writeUInt32LE(off, e + 12);
   off += pngs[i].length;
 });
-writeFileSync("public/maayu.ico", Buffer.concat([head, ...pngs]));
-console.log("public/maayu.ico", off, "bytes");
+writeFileSync("public/jaanu.ico", Buffer.concat([head, ...pngs]));
+console.log("public/jaanu.ico", off, "bytes");

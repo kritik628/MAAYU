@@ -1,5 +1,5 @@
 /**
- * Runs once when Maayu starts, and keeps it working on its own while the laptop is on:
+ * Runs once when Jaanu starts, and keeps it working on its own while the laptop is on:
  * - sync LeetCode + Codeforces 2 minutes after start, then every 3 hours (AUTO_SYNC=off to disable);
  * - one backup per IST day, checked every 3 hours (BACKUP=off to disable).
  */

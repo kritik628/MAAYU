@@ -13,9 +13,9 @@ const mono = JetBrains_Mono({ variable: "--font-mono", subsets: ["latin"] });
 const hand = Caveat({ variable: "--font-hand", subsets: ["latin"], weight: ["700"] });
 
 export const metadata: Metadata = {
-  title: "Maayu",
+  title: "Jaanu",
   description: "Personal placement-prep mentor",
-  appleWebApp: { capable: true, title: "Maayu", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Jaanu", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {

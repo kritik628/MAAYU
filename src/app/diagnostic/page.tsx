@@ -9,7 +9,7 @@ import { patternStrength } from "@/lib/planner/diagnostic";
 import { DiagnosticRunner } from "./runner";
 import { startDiagnostic } from "./actions";
 
-export const metadata = { title: "Diagnostic · Maayu" };
+export const metadata = { title: "Diagnostic · Jaanu" };
 
 export default function DiagnosticPage() {
   return (

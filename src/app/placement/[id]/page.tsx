@@ -98,7 +98,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           </>
         ) : (
           <p className="text-sm text-muted">
-            {aiEnabled() ? "Maayu searches recent interview experiences and summarises the OA, rounds and frequently asked questions, with sources." : "Research needs an AI key in .env. You can write notes from seniors below in the meantime."}
+            {aiEnabled() ? "Jaanu searches recent interview experiences and summarises the OA, rounds and frequently asked questions, with sources." : "Research needs an AI key in .env. You can write notes from seniors below in the meantime."}
           </p>
         )}
       </section>

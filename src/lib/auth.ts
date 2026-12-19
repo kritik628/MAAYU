@@ -1,5 +1,5 @@
 /**
- * Lock for Maayu. Off by default (nothing changes on your own laptop until you turn it on).
+ * Lock for Jaanu. Off by default (nothing changes on your own laptop until you turn it on).
  * Two ways in, either or both:
  * - Google sign-in, limited to the emails in ALLOWED_EMAIL (needs GOOGLE_CLIENT_ID/SECRET);
  * - one app password (APP_PASSWORD).

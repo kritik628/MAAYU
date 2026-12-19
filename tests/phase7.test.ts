@@ -195,6 +195,9 @@ describe("backups", () => {
     const days = Array.from({ length: 16 }, (_, i) => `maayu-2026-12-${String(i + 1).padStart(2, "0")}`);
     expect(toPrune([...days, "my-notes", "maayu-final"])).toEqual(["maayu-2026-12-01", "maayu-2026-12-02"]);
     expect(toPrune(days.slice(0, 3))).toEqual([]);
+    // after the rename: old maayu-* backups are older, so they go first
+    const mixed = [...days.slice(0, 10), ...Array.from({ length: 6 }, (_, i) => `jaanu-2026-12-${String(i + 20)}`)];
+    expect(toPrune(mixed)).toEqual(["maayu-2026-12-01", "maayu-2026-12-02"]);
   });
 });
 

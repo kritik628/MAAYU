@@ -1,4 +1,4 @@
-/** The data snapshot Maayu sees: compact, factual, no invented fields. */
+/** The data snapshot Jaanu sees: compact, factual, no invented fields. */
 import type { PrismaClient } from "@prisma/client";
 import { getProgress } from "@/lib/progress/queries";
 import { activeRoadmap, istMidnight, istYmd, addDaysYmd } from "@/lib/planner/service";

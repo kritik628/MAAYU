@@ -7,7 +7,7 @@ import { lastAiModel, AiUnavailableError, progressTake } from "@/lib/ai/senior";
 import { getProgress } from "@/lib/progress/queries";
 import Anthropic from "@anthropic-ai/sdk";
 
-/** Ask Maayu for an honest read of the dashboard. Stored in AiReview (kind PROGRESS). */
+/** Ask Jaanu for an honest read of the dashboard. Stored in AiReview (kind PROGRESS). */
 export async function askSenior(): Promise<{ ok: true } | { error: string }> {
   const p = await getProgress();
   const profile = await db.profile.findUnique({ where: { id: 1 }, select: { primaryGoal: true, dsaLevel: true, strengths: true, weakTopics: true, biggestProblem: true } });

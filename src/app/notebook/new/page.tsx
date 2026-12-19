@@ -5,7 +5,7 @@ import { noteTemplate } from "@/lib/notebook/core";
 import { allTopics } from "@/lib/notebook/queries";
 import { NoteEditor } from "../editor";
 
-export const metadata = { title: "New note · Maayu" };
+export const metadata = { title: "New note · Jaanu" };
 
 type SP = Promise<{ topic?: string; problem?: string }>;
 

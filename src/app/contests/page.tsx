@@ -10,7 +10,7 @@ import { SyncButton } from "@/components/SyncButton";
 import { ContestFlags, Reanalyze, UpsolveRow } from "./ui";
 import { nowMs } from "@/lib/time";
 
-export const metadata = { title: "Contests · Maayu" };
+export const metadata = { title: "Contests · Jaanu" };
 
 const fmt = (d: Date) =>
   new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }).format(d);
@@ -186,7 +186,7 @@ async function Content() {
                 )}
                 {review ? (
                   <div className="rounded-lg bg-surface-2 p-3">
-                    <div className="mb-1 text-xs tracking-wide text-faint uppercase">Maayu&apos;s review</div>
+                    <div className="mb-1 text-xs tracking-wide text-faint uppercase">Jaanu&apos;s review</div>
                     <p className="font-serif text-base">{review.headline}</p>
                     {review.wentWrong.length > 0 && (
                       <ul className="mt-2 list-disc space-y-0.5 pl-5 text-muted">
@@ -201,7 +201,7 @@ async function Content() {
                   </div>
                 ) : (
                   <p className="text-xs text-faint">
-                    {aiEnabled() ? "No AI review yet. Re-analyze to generate one." : <>AI review is off: <Link href="/connect" className="underline">connect Gemini</Link> to get Maayu&apos;s written review.</>}
+                    {aiEnabled() ? "No AI review yet. Re-analyze to generate one." : <>AI review is off: <Link href="/connect" className="underline">connect Gemini</Link> to get Jaanu&apos;s written review.</>}
                   </p>
                 )}
                 <Reanalyze id={c.id} />

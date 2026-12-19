@@ -239,7 +239,7 @@ async function TestsToday() {
           <Link href="/progress" className="text-ink underline">
             run the weekly review
           </Link>{" "}
-          (re-plan from your real pace, then Maayu&apos;s take on the week).
+          (re-plan from your real pace, then Jaanu&apos;s take on the week).
         </p>
       )}
     </div>

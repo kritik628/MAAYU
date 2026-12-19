@@ -1,6 +1,6 @@
 import { Wall } from "./wall";
 
-export const metadata = { title: "Poster wall · Maayu" };
+export const metadata = { title: "Poster wall · Jaanu" };
 
 export default function WallPage() {
   return (

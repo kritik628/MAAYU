@@ -9,7 +9,7 @@ export async function deleteThread(id: number) {
   revalidatePath("/mentor");
 }
 
-/** A link Maayu cited → a pending resource you approve or reject on /resources. */
+/** A link Jaanu cited → a pending resource you approve or reject on /resources. */
 export async function proposeResource(url: string, title: string | null, topic: string) {
   const u = z.string().url().max(500).parse(url);
   if (!/^https?:\/\//.test(u)) return { error: "Only web links" };

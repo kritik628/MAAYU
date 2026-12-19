@@ -1,4 +1,4 @@
-# Maayu: placement-prep mentor
+# Jaanu: placement-prep mentor
 
 A personal app that plans each day, tracks DSA on Striver's A2Z sheet, runs revision,
 tests and mock interviews, and acts like an honest senior who has seen placements.
@@ -6,22 +6,22 @@ Built for one person (single user, no sign-up), to run on your own laptop.
 
 **What's in it:** Today (check-in → time-boxed plan), focus mode, DSA sheet, revision sprints,
 tests and OA simulations, mock interviews, notebook, contests, progress and readiness, roadmap,
-placement tracker, BarberBook (resume project), resources, and Maayu (the AI mentor chat).
+placement tracker, BarberBook (resume project), resources, and Jaanu (the AI mentor chat).
 
 ## Run it on your laptop
 
-Requires Node 20+. Maayu runs as an **always-on background engine** on this laptop:
+Requires Node 20+. Jaanu runs as an **always-on background engine** on this laptop:
 
-* **Open it:** the **Maayu** icon on the desktop (or type "Maayu" in Windows search). It opens in its own Chrome
+* **Open it:** the **Jaanu** icon on the desktop (or type "Jaanu" in Windows search). It opens in its own Chrome
   window with no tabs or address bar. If the engine isn't running yet, a "waking up" screen shows for a few seconds.
-* **Always on:** `launcher/engine.vbs` sits in your Windows Startup folder ("Maayu engine"), so the engine starts at
+* **Always on:** `launcher/engine.vbs` sits in your Windows Startup folder ("Jaanu engine"), so the engine starts at
   sign-in with no window. If it ever crashes it restarts by itself within ~10 s. It rebuilds only when the app's code changed.
 * **Works on its own:** every 3 hours it syncs LeetCode + Codeforces (marks solved A2Z problems, imports and analyzes
   contests), on Sunday evening it runs the weekly review, and once a day it makes a backup. It runs whenever the laptop is
   on and awake; while the laptop sleeps nothing runs, and it catches up a couple of minutes after it wakes or restarts.
-* **Stop it:** "Stop Maayu" in Windows search. **Logs:** `logs/maayu.log`.
+* **Stop it:** "Stop Jaanu" in Windows search. **Logs:** `logs/jaanu.log`.
 * Only this laptop can reach it (127.0.0.1). Your phone gets in through Tailscale (below).
-* `Start Maayu.cmd` does the same as the icon.
+* `Start Jaanu.cmd` does the same as the icon.
 
 First-time setup by hand (the start script does the same):
 
@@ -39,29 +39,29 @@ once → check in on Today every morning.
 ## Sign in with Google (only your account)
 
 Set `ALLOWED_EMAIL` plus a Google OAuth client, and every page asks you to sign in with that Google account
-(once per device, remembered 30 days). Any other Google account is turned away. Maayu asks Google only for your
+(once per device, remembered 30 days). Any other Google account is turned away. Jaanu asks Google only for your
 email address: no Gmail, Drive or contacts access.
 
-1. Go to console.cloud.google.com → create a project (any name, e.g. "Maayu").
-2. **APIs & Services → OAuth consent screen:** User type **External**, app name "Maayu", your email as support and developer contact. Under **Test users** add your Gmail. Leave it in "Testing"; that's fine for one person.
+1. Go to console.cloud.google.com → create a project (any name, e.g. "Jaanu").
+2. **APIs & Services → OAuth consent screen:** User type **External**, app name "Jaanu", your email as support and developer contact. Under **Test users** add your Gmail. Leave it in "Testing"; that's fine for one person.
 3. **Credentials → Create credentials → OAuth client ID →** type **Web application**. Under **Authorized redirect URIs** add
    `http://localhost:3000/api/auth/google/callback` (and, if you use Tailscale below, `https://<your-machine>.<tailnet>.ts.net/api/auth/google/callback`).
 4. Copy the **Client ID** and **Client secret** into `.env` yourself (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`). Never paste them into a chat.
-5. Restart Maayu and open http://localhost:3000 (use `localhost`, not `127.0.0.1`: Google matches the address exactly).
+5. Restart Jaanu and open http://localhost:3000 (use `localhost`, not `127.0.0.1`: Google matches the address exactly).
 
-`APP_PASSWORD` still works as well, or instead. With neither set, Maayu is open to whoever can reach it (only this laptop, by default).
+`APP_PASSWORD` still works as well, or instead. With neither set, Jaanu is open to whoever can reach it (only this laptop, by default).
 
 ## Backups (your data never lives in one place)
 
-Everything you do is in `prisma/dev.db` (and notebook pictures in `uploads/`). While Maayu runs it makes **one backup a day**
+Everything you do is in `prisma/dev.db` (and notebook pictures in `uploads/`). While Jaanu runs it makes **one backup a day**
 (a consistent SQLite snapshot plus the pictures) and keeps the last 14 days. By default they go to `backups/`; set
 `BACKUP_DIR` to a **Google Drive for desktop** or OneDrive folder and they're also in the cloud:
 
 ```
-BACKUP_DIR="G:/My Drive/Maayu backups"
+BACKUP_DIR="G:/My Drive/Jaanu backups"
 ```
 
-`npm run backup` makes one right now. **To restore:** stop Maayu, copy `maayu-YYYY-MM-DD/senior.db` over `prisma/dev.db`
+`npm run backup` makes one right now. **To restore:** stop Jaanu, copy `jaanu-YYYY-MM-DD/senior.db` over `prisma/dev.db`
 (and its `uploads/` folder over `uploads/`), start again.
 
 ## On your phone
@@ -86,7 +86,7 @@ The rubber duck in the corner is your debugging buddy: tap it for a line. The Qu
 
 ## Posters and the Quiet room
 
-* **Quote posters:** Today opens with today's poster (a new one at midnight IST), focus-mode breaks show a calm one, and every other page ends with one quiet line. ↻ shows another, ♡ saves it on this device. Real quotes are only used where the attribution is solid; the rest are Maayu's own lines.
+* **Quote posters:** Today opens with today's poster (a new one at midnight IST), focus-mode breaks show a calm one, and every other page ends with one quiet line. ↻ shows another, ♡ saves it on this device. Real quotes are only used where the attribution is solid; the rest are Jaanu's own lines.
 * **Poster wall** (`/wall`): every poster, filterable by Keep going / Slow down / Craft / Saved.
 * **Quiet room** (`/calm`, "Quiet" in the menu): an evening scene with drifting light (rain falls when the rain sound is on), a breathing guide (calm 4·6, box 4·4·4·4, 4·7·8), ambient sound, slowly changing calm posters, and **Let it go**: write what's weighing on you and watch it dissolve. It's never saved.
 
@@ -102,7 +102,7 @@ Every open item on Today has **focus**. It opens just that task, full screen:
 
 ## Deploy (Railway, for access from anywhere)
 
-Maayu keeps everything in SQLite and stores notebook pictures on disk, so it needs a server with a
+Jaanu keeps everything in SQLite and stores notebook pictures on disk, so it needs a server with a
 persistent disk. That's why it deploys to **Railway with a volume**, not Vercel: Vercel's filesystem
 is wiped on every deploy and request, so the database and pictures would vanish. (Moving to Vercel would mean
 switching Prisma to Postgres and adding a cloud driver in `src/lib/storage`. The code is set up for both,
@@ -134,7 +134,7 @@ Railway bills by usage. A small always-on app like this usually fits its entry p
 * Keys and handles live only in `.env` (or Railway variables). Never commit `.env` or paste keys into chats.
 * No auto-registration for contests: that would need your login cookies. Register buttons link to the official pages.
 * `LEETCODE_SESSION` is optional, read-only, and only for backfilling old solves locally. Don't set it on a deployed copy.
-* Google sign-in uses the authorization-code flow with PKCE and a one-time state cookie. The ID token comes straight from Google's token endpoint over TLS; Maayu checks the issuer, audience, expiry, `email_verified` and that the email is in `ALLOWED_EMAIL`.
+* Google sign-in uses the authorization-code flow with PKCE and a one-time state cookie. The ID token comes straight from Google's token endpoint over TLS; Jaanu checks the issuer, audience, expiry, `email_verified` and that the email is in `ALLOWED_EMAIL`.
 * With `APP_PASSWORD` or Google sign-in set, `src/proxy.ts` checks a signed, httpOnly cookie on every page, API route and server action. Only `/login`, the icons, and `/api/cron/sync` (which checks `CRON_SECRET`) are open. Wrong passwords are slowed down; changing the password signs every device out.
 * Uploaded pictures: type checked from the file bytes, 8 MB max, served only by keys the app generated.
 
@@ -157,7 +157,7 @@ Railway bills by usage. A small always-on app like this usually fits its entry p
 
 ## AI
 
-**Easiest: open AI in the menu (`/connect`), paste a free Gemini key from aistudio.google.com/apikey, press Test & connect.** Maayu tests it and saves it to `.env` on this laptop.
+**Easiest: open AI in the menu (`/connect`), paste a free Gemini key from aistudio.google.com/apikey, press Test & connect.** Jaanu tests it and saves it to `.env` on this laptop.
 
 All AI calls go through `src/lib/ai/senior.ts`, with the same prompts and zod-validated JSON output on either provider:
 
@@ -178,11 +178,11 @@ Codeforces needs your handle (Profile page or `CODEFORCES_HANDLE`). Without it y
 
 **Contests.** Register buttons link to the official registration page (no auto-registration; that would need your login cookies). Reminders: **Add all to calendar** gives an `.ics` feed with alarms 24 h and 1 h before each contest. That fires on your phone even when the app is closed. Browser notifications also fire while the app is open in a tab.
 
-**Post-contest analysis** is deterministic: time to each AC, wrong attempts and verdicts, topics of unsolved problems, comparison with earlier contests. Unsolved problems go to the upsolve queue for the next day, with editorial links. If `ANTHROPIC_API_KEY` is set, Maayu writes an honest Hinglish review on top.
+**Post-contest analysis** is deterministic: time to each AC, wrong attempts and verdicts, topics of unsolved problems, comparison with earlier contests. Unsolved problems go to the upsolve queue for the next day, with editorial links. If `ANTHROPIC_API_KEY` is set, Jaanu writes an honest Hinglish review on top.
 
 **Revision sprint** (`/revise`): due reviews first, then solved-but-never-revised problems in sheet order. Approach from memory with a timer, then code, then recalled / partial / forgot. Forgot → 3 days, partial → 7, recalled → 21; two clean recalls at 21 days → mastered. Marking a problem "struggled" or "needed solution" on the sheet also brings it back in 3 days. Step tests: 2–3 unseen problems from a step, timed; unlocked once the step's solved problems are all revised once.
 
-**Progress** (`/progress`): streak, activity calendar, A2Z per week and per step, weak topics (with the evidence for each), rating graph, readiness per company tier with what's dragging it down, and **Maayu's take**: an AI read of all of it.
+**Progress** (`/progress`): streak, activity calendar, A2Z per week and per step, weak topics (with the evidence for each), rating graph, readiness per company tier with what's dragging it down, and **Jaanu's take**: an AI read of all of it.
 
 ## Planner (Phase 3)
 
@@ -215,12 +215,12 @@ Pictures are stored through `src/lib/storage`: local disk (`uploads/`, gitignore
 
 ## Mentor + tests (Phase 5)
 
-**Maayu** (`/mentor`): a chat that knows your profile, progress, roadmap, learning speed, last 7 days of check-ins, BarberBook status, contests, test scores and notebook titles. That data snapshot (~1.5k tokens) is attached to your first message, and again once per day in long chats. It replies in Hinglish and gives hints before solutions, unless you ask for the full answer.
+**Jaanu** (`/mentor`): a chat that knows your profile, progress, roadmap, learning speed, last 7 days of check-ins, BarberBook status, contests, test scores and notebook titles. That data snapshot (~1.5k tokens) is attached to your first message, and again once per day in long chats. It replies in Hinglish and gives hints before solutions, unless you ask for the full answer.
 * **Web search:** Claude uses Anthropic's web search tool (up to 5 searches per reply); Gemini uses Google Search grounding. Sources are listed under each reply. **+ suggest for Resources** adds a link as pending on `/resources`; nothing is added until you approve it there.
 * Chats are kept (past chats list, delete). Claude replies stream as they're written; Gemini replies arrive in one piece.
 * Each web search is billed on top of tokens (Anthropic charges per 1,000 searches), so a search-heavy reply costs more than a plain one.
 
-**Weekly review:** on Sunday, Today links to **Run this week's review** on `/progress`. It re-plans the roadmap from your real pace first (deterministic, with a diff), then Maayu writes the review: progress vs the roadmap, whether Amazon is on track and why, what slipped, what the re-plan changed, and next week's focus. When deployed, the cron runs it on its own on Sunday evenings (IST, after 6 pm).
+**Weekly review:** on Sunday, Today links to **Run this week's review** on `/progress`. It re-plans the roadmap from your real pace first (deterministic, with a diff), then Jaanu writes the review: progress vs the roadmap, whether Amazon is on track and why, what slipped, what the re-plan changed, and next week's focus. When deployed, the cron runs it on its own on Sunday evenings (IST, after 6 pm).
 
 **Learning-speed model** (`src/lib/planner/speed.ts`, deterministic). Per A2Z step it measures:
 * time taken vs the expected time for the difficulty (Easy 15 / Medium 30 / Hard 45 min), and problems per hour
@@ -235,10 +235,10 @@ With 5+ data points it rates the step WEAK / OK / STRONG, overriding the profile
 * **Step tests:** on the Saturday of the roadmap week they're planned in.
 * **Concept quizzes:** weekly for each CS subject you've started, and for BarberBook once a milestone is under way. A review quiz whenever wrong answers are due.
 * **Mixed revision test:** every 2 weeks. Three problems across the topics you've covered, weighted to weak steps.
-* **OA simulations:** weekly in the last 6 weeks before the season. Amazon-style runs on Saturdays: 2 coding problems in ~70 min, a work-style survey and a short work simulation. Bank/fintech runs on Sundays: 2 coding problems + CS MCQs + aptitude. Each sim's card links to Maayu to check the current format with web search.
+* **OA simulations:** weekly in the last 6 weeks before the season. Amazon-style runs on Saturdays: 2 coding problems in ~70 min, a work-style survey and a short work simulation. Bank/fintech runs on Sundays: 2 coding problems + CS MCQs + aptitude. Each sim's card links to Jaanu to check the current format with web search.
 
 Quiz and test details:
-* **Quizzes:** MCQs are graded exactly. With an AI key, Maayu writes fresh questions, focused on what you've studied and got wrong before, and grades short answers. Without one, quizzes use the built-in bank and you grade short answers against the reference.
+* **Quizzes:** MCQs are graded exactly. With an AI key, Jaanu writes fresh questions, focused on what you've studied and got wrong before, and grades short answers. Without one, quizzes use the built-in bank and you grade short answers against the reference.
 * **Spaced repetition:** wrong answers come back after 3 days, partial ones after 7, then 21, 21 and 45 days.
 * **Coding sections:** you solve the problems on LeetCode and mark the result.
 * **What results feed:** the learning-speed model, the roadmap's CS strengths, and readiness.
@@ -249,7 +249,7 @@ Quiz and test details:
 
 - **/mocks**: AI mock interviews (DSA, CS fundamentals, project deep-dive, behavioural/Amazon LPs, LLD, HR), streamed via `/api/mocks/[id]`. End one for a scorecard (problem solving, communication, code quality, CS depth), fixes, and a follow-up task that goes into the daily plan (one a day). Mocks with real people can be logged with a self-scorecard and need no AI key.
 - **Cadence**: one every 2 weeks early, weekly from 8 weeks out, 2 a week from 6, 3 a week in the final month (every third with a real person), plus a tailored mock before each company interview. Mocks and company dates show on /tests and Today.
-- **/placement**: company tracker (status, CGPA eligibility, OA/interview dates, notes), "Research with Maayu" (web search with sources), day-before checklists, resume check against BarberBook milestones (+ optional AI review), STAR stories with LP coverage, HR answers.
+- **/placement**: company tracker (status, CGPA eligibility, OA/interview dates, notes), "Research with Jaanu" (web search with sources), day-before checklists, resume check against BarberBook milestones (+ optional AI review), STAR stories with LP coverage, HR answers.
 - Code: `src/lib/mocks/` (core, service, schedule), `src/lib/placement/`, `src/lib/ai/mock.ts`, `src/lib/ai/placement.ts`. Tests: `tests/phase6.test.ts`.
 
 ## How the A2Z import works

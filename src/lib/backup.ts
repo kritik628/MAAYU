@@ -17,12 +17,12 @@ export function backupDir(): string {
 }
 
 export function backupName(ymd: string): string {
-  return `maayu-${ymd}`;
+  return `jaanu-${ymd}`;
 }
 
 /** Oldest first beyond `keep`: what to delete. Only touches names this module makes. */
 export function toPrune(names: string[], keep = KEEP_DAYS): string[] {
-  const ours = names.filter((n) => /^maayu-\d{4}-\d{2}-\d{2}$/.test(n)).sort();
+  const ours = names.filter((n) => /^(jaanu|maayu)-\d{4}-\d{2}-\d{2}$/.test(n)).sort((a, b) => a.slice(-10).localeCompare(b.slice(-10)));
   return ours.slice(0, Math.max(0, ours.length - keep));
 }
 

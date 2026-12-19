@@ -47,7 +47,7 @@ export function ResearchButton({ id, again }: { id: number; again: boolean }) {
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
       <button type="button" className={`btn text-sm ${again ? "" : "btn-accent"}`} disabled={pending} onClick={() => go(async () => setErr((await research(id)).error ?? null))}>
-        {pending ? "Searching the web… (up to a minute)" : again ? "Research again" : "Research with Maayu"}
+        {pending ? "Searching the web… (up to a minute)" : again ? "Research again" : "Research with Jaanu"}
       </button>
       {err && <span className="text-xs text-bad">{err}</span>}
     </span>

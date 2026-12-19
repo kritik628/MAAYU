@@ -161,7 +161,7 @@ function Item({ it, tip }: { it: ItemView; tip?: string }) {
           {it.carryCount > 0 && <span className={`text-xs ${it.carryCount >= 2 ? "text-bad" : "text-warn"}`}>carried {it.carryCount}×</span>}
         </div>
         {it.detail && <div className="text-xs text-muted">{it.detail}</div>}
-        {tip && <div className="mt-0.5 text-xs text-accent">Maayu: {tip}</div>}
+        {tip && <div className="mt-0.5 text-xs text-accent">Jaanu: {tip}</div>}
         {!done && !skipped && (
           <div className="mt-1 flex gap-3 text-xs">
             {it.kind !== "CONTEST" && (
@@ -281,16 +281,16 @@ function SeniorNote({ planId, note, aiOn }: { planId: number; note: PlanNote | n
     });
   }, [aiOn, note, planId]);
 
-  if (!aiOn) return <p className="text-xs text-faint">Maayu&apos;s daily review is off: <Link href="/connect" className="underline">connect Gemini</Link> to get it.</p>;
+  if (!aiOn) return <p className="text-xs text-faint">Jaanu&apos;s daily review is off: <Link href="/connect" className="underline">connect Gemini</Link> to get it.</p>;
   if (!note)
     return (
       <p className="text-xs text-muted">
-        {pending ? "Maayu is reading your check-in…" : err ? <span className="text-bad">{err}</span> : null}
+        {pending ? "Jaanu is reading your check-in…" : err ? <span className="text-bad">{err}</span> : null}
       </p>
     );
   return (
     <div className="rounded-xl border border-line bg-surface p-4 text-sm">
-      <div className="mb-1 text-xs tracking-wide text-faint uppercase">Maayu</div>
+      <div className="mb-1 text-xs tracking-wide text-faint uppercase">Jaanu</div>
       <p className="font-serif text-base leading-snug">{note.whyThisPlan}</p>
       {(note.yesterday.wentWell.length > 0 || note.yesterday.wentWrong.length > 0) && (
         <div className="mt-2 grid gap-2 text-muted sm:grid-cols-2">

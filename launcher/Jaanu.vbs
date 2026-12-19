@@ -1,4 +1,4 @@
-' Opens Maayu like an app: its own Chrome window, no console. Starts the engine in the background if needed.
+' Opens Jaanu like an app: its own Chrome window, no console. Starts the engine in the background if needed.
 Option Explicit
 Dim sh, fs, root, chrome, c, url, running, http
 Set sh = CreateObject("WScript.Shell")

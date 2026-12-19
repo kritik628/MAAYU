@@ -1,17 +1,17 @@
 @echo off
-rem Maayu's engine, with no window. Started at Windows sign-in (engine.vbs) and by the Maayu icon.
-rem Restarts itself if it ever stops, unless you used "Stop Maayu". Output: logs\maayu.log
+rem Jaanu's engine, with no window. Started at Windows sign-in (engine.vbs) and by the Jaanu icon.
+rem Restarts itself if it ever stops, unless you used "Stop Jaanu". Output: logs\jaanu.log
 cd /d "%~dp0.."
 if not exist logs mkdir logs
 netstat -ano | findstr /r /c:"127.0.0.1:3000 .*LISTENING" >nul && exit /b 0
-if exist logs\maayu.log move /y logs\maayu.log logs\maayu.previous.log >nul
+if exist logs\jaanu.log move /y logs\jaanu.log logs\jaanu.previous.log >nul
 if exist logs\stop.flag del logs\stop.flag
 set NEXT_TELEMETRY_DISABLED=1
-call :main >> logs\maayu.log 2>&1
+call :main >> logs\jaanu.log 2>&1
 goto :eof
 
 :main
-echo [%date% %time%] starting Maayu
+echo [%date% %time%] starting Jaanu
 if not exist node_modules (
   echo Installing...
   call npm install --no-audit --no-fund || exit /b 1

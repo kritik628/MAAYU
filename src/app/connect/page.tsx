@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { aiProvider, geminiModel } from "@/lib/ai/senior";
 import { ConnectForm } from "./form";
 
-export const metadata = { title: "Connect AI · Maayu" };
+export const metadata = { title: "Connect AI · Jaanu" };
 
 export default function ConnectPage() {
   return (
@@ -11,7 +11,7 @@ export default function ConnectPage() {
       <header>
         <h1 className="font-serif text-3xl">Connect Gemini</h1>
         <p className="mt-2 text-muted">
-          Maayu&apos;s brain: the mentor chat, mock interviews, contest and weekly reviews, and the honest analysis on Progress.
+          Jaanu&apos;s brain: the mentor chat, mock interviews, contest and weekly reviews, and the honest analysis on Progress.
         </p>
       </header>
       <section className="rounded-xl border border-line bg-surface p-4 sm:p-5">
@@ -34,7 +34,7 @@ export default function ConnectPage() {
         </ol>
         <p className="mt-3 text-faint">
           The free tier is enough for one person. Your Gemini app subscription is separate and doesn&apos;t include API access.
-          The key is saved only in <code>.env</code> on this laptop; Maayu never shows it again or sends it anywhere except Google.
+          The key is saved only in <code>.env</code> on this laptop; Jaanu never shows it again or sends it anywhere except Google.
         </p>
       </section>
     </div>
@@ -47,7 +47,7 @@ async function Status() {
   const key = process.env.GEMINI_API_KEY;
   return (
     <>
-      {p === "claude" && <p className="mb-3 text-sm text-muted">Currently using Claude. Connecting Gemini switches Maayu to Gemini ({geminiModel()}).</p>}
+      {p === "claude" && <p className="mb-3 text-sm text-muted">Currently using Claude. Connecting Gemini switches Jaanu to Gemini ({geminiModel()}).</p>}
       <ConnectForm connected={p === "gemini"} hint={key ? key.slice(-4) : null} />
     </>
   );

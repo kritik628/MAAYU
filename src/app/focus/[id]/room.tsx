@@ -90,10 +90,10 @@ export function FocusRoom({ item }: { item: Item }) {
 
   const left = ready ? remaining(t, now) : phaseMs("WORK", settings);
   useEffect(() => {
-    document.title = ready && t.running ? `${mmss(left)} · ${PHASE_LABEL[t.phase]}` : "Focus · Maayu";
+    document.title = ready && t.running ? `${mmss(left)} · ${PHASE_LABEL[t.phase]}` : "Focus · Jaanu";
   }, [left, t.running, t.phase, ready]);
   useEffect(() => () => {
-    document.title = "Maayu";
+    document.title = "Jaanu";
     player.current?.close();
   }, []);
 
